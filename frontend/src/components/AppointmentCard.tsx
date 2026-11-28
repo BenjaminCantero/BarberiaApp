@@ -67,7 +67,7 @@ export function AppointmentCard({ appointment, viewAs }: Props) {
   };
 
   return (
-    <div className="panel flex flex-col gap-4 p-5">
+    <div className={`agenda-card flex flex-col gap-4 p-5${isPast ? ' agenda-card--past' : ''}`}>
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-lg font-black text-slate-950">{service.name}</p>

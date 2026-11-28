@@ -53,19 +53,19 @@ export function BarberAgenda({ barberId, schedule }: Props) {
       {/* Navegación */}
       <div className="panel agenda-toolbar p-3">
         <div className="flex items-center gap-1">
-          <button className="btn-secondary btn-sm agenda-nav" onClick={() => setDate(addDays(date, -step))}
+          <button className="agenda-nav" onClick={() => setDate(addDays(date, -step))}
             aria-label={view === 'day' ? 'Día anterior' : 'Semana anterior'}>‹</button>
-          <button className="btn-secondary btn-sm" onClick={() => setDate(today)} disabled={isCurrent}>Hoy</button>
-          <button className="btn-secondary btn-sm agenda-nav" onClick={() => setDate(addDays(date, step))}
+          <button className="agenda-today" onClick={() => setDate(today)} disabled={isCurrent}>Hoy</button>
+          <button className="agenda-nav" onClick={() => setDate(addDays(date, step))}
             aria-label={view === 'day' ? 'Día siguiente' : 'Semana siguiente'}>›</button>
         </div>
         <p className="agenda-title" aria-live="polite">{title}</p>
         <div className="flex flex-wrap items-center gap-2">
           <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)}
             className="input-field agenda-date" aria-label="Ir a fecha" />
-          <div className="seg" role="radiogroup" aria-label="Vista">
-            <button role="radio" aria-checked={view === 'day'} className={view === 'day' ? 'is-active' : ''} onClick={() => setView('day')}>Día</button>
-            <button role="radio" aria-checked={view === 'week'} className={view === 'week' ? 'is-active' : ''} onClick={() => setView('week')}>Semana</button>
+          <div className="agenda-views" role="radiogroup" aria-label="Vista">
+            <button role="radio" aria-checked={view === 'day' ? 'true' : 'false'} onClick={() => setView('day')}>Día</button>
+            <button role="radio" aria-checked={view === 'week' ? 'true' : 'false'} onClick={() => setView('week')}>Semana</button>
           </div>
         </div>
       </div>
@@ -114,7 +114,7 @@ export function BarberAgenda({ barberId, schedule }: Props) {
                 ) : (
                   <span className="agenda-week-list">
                     {dayAppts.slice(0, 4).map((a) => (
-                      <span key={a.id} className={`agenda-week-item${a.status === 'CANCELLED' ? ' is-cancelled' : ''}`}>
+                      <span key={a.id} className={`agenda-week-item${a.status === 'PENDING' ? ' is-pending' : a.status === 'CONFIRMED' ? ' is-confirmed' : a.status === 'COMPLETED' ? ' is-completed' : a.status === 'CANCELLED' ? ' is-cancelled' : ''}`}>
                         <b>{shopTime(a.startAt)}</b> {a.client.name.split(' ')[0]}
                       </span>
                     ))}
@@ -156,14 +156,15 @@ function DayView({ date, ranges, blocks, appointments, loading }: {
       ))}
 
       {loading && (
-        <div className="space-y-3">
-          {[1, 2].map((i) => <div key={i} className="panel h-28 animate-pulse p-5" />)}
+        <div className="space-y-3" aria-busy="true">
+          {[1, 2].map((i) => <div key={i} className="agenda-loading-skeleton" />)}
         </div>
       )}
 
       {!loading && appointments.length === 0 && (
-        <div className="panel p-10 text-center">
-          <p className="font-bold text-slate-600">Sin citas el {formatLongDate(date)}</p>
+        <div className="agenda-empty">
+          <p className="agenda-empty-title">Sin citas el {formatLongDate(date)}</p>
+          <p className="agenda-empty-desc">El día está libre. Cuando haya reservas, aparecerán aquí.</p>
         </div>
       )}
 

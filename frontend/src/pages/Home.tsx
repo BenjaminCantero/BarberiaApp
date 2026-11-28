@@ -205,6 +205,15 @@ export function Home() {
           <Link to="/login">Acceso del equipo</Link>
         </nav>
         <span>Soto Mayor 426 · Nueva Imperial, Chile</span>
+        <a
+          href="https://portafolioweb-inky.vercel.app/"
+          target="_blank"
+          rel="noreferrer"
+          className="footer-credit"
+          aria-label="Sitio web de Cosmo Software"
+        >
+          Desarrollado por <span>Cosmo Software</span> <span aria-hidden="true">→</span>
+        </a>
       </footer>
     </div>
   );

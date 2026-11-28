@@ -231,6 +231,125 @@
     .agenda-title{order:-1;flex-basis:100%}
   }
 
+  /* ── Agenda: refinamiento visual ───────────────────────────────────────── */
+
+  .agenda-toolbar > .flex{display:flex;align-items:center;gap:8px}
+
+  .agenda-nav{
+    min-width:44px;height:44px;display:grid;place-items:center;
+    padding-inline:0;font-size:18px;line-height:1;
+    border:1px solid var(--line-2);border-radius:8px;background:transparent;
+    color:var(--muted);transition:border-color .15s,background .15s,color .15s;
+  }
+  .agenda-nav:hover{border-color:var(--ink);color:var(--ink);background:var(--surface-2)}
+  .agenda-nav:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  button[disabled].agenda-nav{opacity:.45;pointer-events:none;cursor:not-allowed}
+
+  .agenda-today{
+    min-height:36px;padding:0 14px;border:1px solid var(--line-2);border-radius:999px;
+    background:transparent;color:var(--ink);font-size:13px;font-weight:600;
+    transition:border-color .15s,background .15s,color .15s;
+  }
+  .agenda-today:not([disabled]):hover{border-color:var(--muted);background:var(--surface-2)}
+  .agenda-today[disabled]{border-color:var(--line);color:var(--faint);background:transparent;pointer-events:none}
+
+  .agenda-views{
+    display:flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);
+  }
+  .agenda-views button{
+    min-width:auto;padding:6px 14px;border-radius:8px;font-size:13px;font-weight:600;
+    color:var(--muted);transition:background .15s,color .15s,border-color .15s;
+  }
+  .agenda-views button:hover{color:var(--ink);background:var(--surface-2)}
+  .agenda-views button[aria-checked='true']{
+    background:var(--ink);color:var(--on-ink);box-shadow:0 0 0 1px var(--ink);
+  }
+  .agenda-views button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  .agenda-week-day.is-today{
+    position:relative;border-color:var(--ink);background:var(--surface-2);
+  }
+  .agenda-week-day.is-today::after{
+    content:'';position:absolute;top:10px;right:10px;width:6px;height:6px;
+    border-radius:50%;background:var(--ink);
+  }
+  .agenda-week-day.is-today .agenda-week-head span:first-child{color:var(--ink)}
+  .agenda-week-day.is-off{
+    background:transparent;border-style:dashed;border-color:var(--line-2);color:var(--faint);
+  }
+  .agenda-week-day.is-off .agenda-week-num,.agenda-week-day.is-off .agenda-week-head span{color:var(--faint)}
+  .agenda-week-day.is-off .chip{opacity:.6}
+
+  .agenda-week-item{
+    display:flex;align-items:center;gap:6px;padding:2px 6px;
+    overflow:hidden;font-size:12px;color:var(--chip-ink);
+    white-space:nowrap;text-overflow:ellipsis;border-radius:6px;
+  }
+  .agenda-week-item b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .agenda-week-item.is-cancelled{color:var(--faint);text-decoration:line-through;opacity:.7}
+  .agenda-week-item.is-pending{
+    color:var(--ink-amber);border:1px dashed var(--ink-amber);background:var(--tint-amber);
+  }
+  .agenda-week-item.is-confirmed{
+    color:var(--ink-green);border:1px solid var(--ink-green);background:var(--tint-green);
+  }
+  .agenda-week-item.is-completed{color:var(--muted);background:var(--surface-2)}
+
+  .agenda-card{
+    display:flex;flex-direction:column;gap:4px;padding:5px;
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);
+    transition:border-color .15s,box-shadow .15s,transform .15s;
+  }
+  .agenda-card:hover{border-color:var(--line-2);box-shadow:0 4px 12px var(--shadow);transform:translateY(-1px)}
+  .agenda-card:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+  .agenda-card--past{opacity:.78;filter:grayscale(.35)}
+  .agenda-card--past .font-black{color:var(--muted)!important}
+
+  .agenda-block{
+    position:relative;border-style:dashed;border-color:var(--line-2);
+    background:repeating-linear-gradient(135deg,transparent 0 10px,var(--stripe) 10px 20px),var(--surface);
+  }
+  .agenda-block::before{
+    content:'';position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    width:3px;height:18px;background:var(--ink);border-radius:2px;opacity:.35;
+  }
+  .agenda-block p:first-child{color:var(--ink);font-weight:600}
+
+  .agenda-empty{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;padding:24px;text-align:center;
+  }
+  .agenda-empty .agenda-empty-title{
+    font-family:var(--serif);font-size:20px;font-weight:600;color:var(--ink);
+  }
+  .agenda-empty .agenda-empty-desc{color:var(--muted);font-size:13px;line-height:1.6}
+
+  .agenda-loading-skeleton{
+    height:140px;border-radius:var(--radius);background:var(--surface-2);
+    position:relative;overflow:hidden;
+  }
+  .agenda-loading-skeleton::after{
+    content:'';position:absolute;inset:-100% 0 0 -100%;
+    background:linear-gradient(90deg,transparent,var(--stripe),transparent);
+    animation:agenda-shimmer 1.6s infinite;
+  }
+  @keyframes agenda-shimmer{100%{transform:translateX(200%)}}
+
+  .status-chip{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;
+    border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.05em;
+  }
+  .status-chip--pending{border:1px dashed var(--ink-amber);color:var(--ink-amber);background:var(--tint-amber)}
+  .status-chip--confirmed{border:1px solid var(--ink-green);color:var(--ink-green);background:var(--tint-green)}
+  .status-chip--cancelled{border:1px solid var(--danger);color:var(--danger);background:var(--tint-red-2)}
+  .status-chip--completed{border:1px solid var(--line-2);color:var(--muted);background:var(--surface-2)}
+
+  @media(prefers-reduced-motion:reduce){
+    .agenda-loading-skeleton::after{animation:none}
+    .agenda-card:hover{transform:none}
+  }
+
   /* ── Editor de horario ──────────────────────────────────────────────────── */
   .schedule-day{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
   .schedule-day:last-of-type{border-bottom:0}
@@ -362,6 +481,66 @@
 .dragon-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding:28px max(24px,calc((100vw - 1152px)/2));font-size:13px;color:var(--muted)}
 .dragon-footer nav{display:flex;flex-wrap:wrap;gap:8px 20px}
 .dragon-footer a:hover{color:var(--ink)}
+.dragon-footer .footer-credit{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:500;
+  line-height:1.3;
+  text-decoration:none;
+  border:1.5px solid var(--line-2);
+  border-radius:10px;
+  padding:8px 14px;
+  padding-left:28px;
+  background:var(--surface-2);
+  transition:border-color .2s ease,color .2s ease,background .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.dragon-footer .footer-credit::before{
+  content:"✦";
+  position:absolute;
+  left:10px;
+  color:var(--ink);
+  font-size:11px;
+  font-weight:800;
+  line-height:1;
+  opacity:.55;
+  transition:opacity .2s ease,transform .2s ease;
+}
+.dragon-footer .footer-credit > span:first-child{
+  color:var(--ink);
+  font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  font-size:11.5px;
+}
+.dragon-footer .footer-credit > span:last-child{
+  color:var(--ink);
+  font-weight:800;
+  font-size:10.5px;
+  opacity:.7;
+}
+.dragon-footer .footer-credit:hover{
+  border-color:var(--ink);
+  color:var(--ink);
+  background:var(--surface-3);
+  transform:translateY(-2px);
+  box-shadow:0 0 0 1px var(--ink),0 10px 24px var(--shadow);
+}
+.dragon-footer .footer-credit:hover::before{
+  opacity:1;
+  transform:translateX(2px);
+}
+.dragon-footer .footer-credit:hover > span:last-child{
+  opacity:1;
+}
+@media (max-width: 640px){
+  .dragon-footer .footer-credit{font-size:11px;padding:7px 12px;padding-left:24px;border-radius:10px}
+  .dragon-footer .footer-credit::before{left:8px;font-size:10px}
+  .dragon-footer .footer-credit > span:first-child{font-size:11px}
+}
 
 /* ═══════════════════════════ PERFIL BARBERO ════════════════════════════════ */
 .profile-hero{position:relative;overflow:hidden;isolation:isolate;border:1px solid var(--line-2);border-radius:var(--radius);padding:28px 24px;text-align:center;background:var(--surface)}
