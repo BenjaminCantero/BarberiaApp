@@ -65,6 +65,8 @@ export async function createAppointment(clientId: string | null, data: CreateApp
         return tx.appointment.create({
           // Las reservas se confirman automáticamente: el slot ya se validó arriba.
           data: { clientId, barberId, serviceId, startAt, endAt, notes, status: 'CONFIRMED',
+            // Precio cobrado en esta cita (snapshot): los reportes suman este valor.
+            pricePaid: barberService.service.price,
             guestName: guest?.name, guestEmail: guest?.email, guestPhone: guest?.phone },
           select: APPOINTMENT_SELECT,
         });

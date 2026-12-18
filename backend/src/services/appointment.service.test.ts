@@ -197,9 +197,9 @@ describe('createAppointment', () => {
     expect(mockPrisma.appointment.create).not.toHaveBeenCalled();
   });
 
-  it('crea la cita cuando no hay colisión', async () => {
+  it('crea la cita cuando no hay colisión y guarda el precio cobrado', async () => {
     mockPrisma.barber.findUnique.mockResolvedValue({ id: 'b1', isActive: true });
-    mockPrisma.barberService.findUnique.mockResolvedValue({ service: { durationMin: 30 } });
+    mockPrisma.barberService.findUnique.mockResolvedValue({ service: { durationMin: 30, price: 15000 } });
     mockPrisma.schedule.findMany.mockResolvedValue([OPEN_SCHEDULE]);
     mockPrisma.appointment.findFirst.mockResolvedValue(null); // sin colisión
     mockPrisma.appointment.create.mockResolvedValue({ id: 'new', client: { email: 'x' }, barber: { user: {} }, service: {} });
@@ -207,7 +207,7 @@ describe('createAppointment', () => {
     const result = await createAppointment('c1', baseData);
     expect(result).toMatchObject({ id: 'new' });
     expect(mockPrisma.appointment.create).toHaveBeenCalledWith(expect.objectContaining({
-      data: expect.objectContaining({ status: 'CONFIRMED' }), // confirmación automática
+      data: expect.objectContaining({ status: 'CONFIRMED', pricePaid: 15000 }), // confirmación automática + precio
     }));
   });
 });
