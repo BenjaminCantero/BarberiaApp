@@ -35,43 +35,55 @@ enum TokenType {
   EMAIL_VERIFICATION
 }
 
-model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  passwordHash String   @map("password_hash")
-  phone        String?
-  role         Role     @default(CLIENT)
-  isActive     Boolean  @default(true) @map("is_active")
-  emailVerified Boolean @default(false) @map("email_verified")
-  avatarUrl    String?  @map("avatar_url")
-  createdAt    DateTime @default(now()) @map("created_at")
-  updatedAt    DateTime @updatedAt @map("updated_at")
+enum LoyaltyRewardStatus {
+  AVAILABLE
+  RESERVED
+  REDEEMED
+  EXPIRED
+}
 
-  barber             Barber?
-  appointments       Appointment[]       @relation("ClientAppointments")
-  refreshTokens      RefreshToken[]
-  verificationTokens VerificationToken[]
-  reviews            Review[]            @relation("ClientReviews")
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  passwordHash  String   @map("password_hash")
+  phone         String?
+  role          Role     @default(CLIENT)
+  isActive      Boolean  @default(true) @map("is_active")
+  emailVerified Boolean  @default(false) @map("email_verified")
+  avatarUrl     String?  @map("avatar_url")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  barber                 Barber?
+  appointments           Appointment[]       @relation("ClientAppointments")
+  refreshTokens          RefreshToken[]
+  verificationTokens     VerificationToken[]
+  reviews                Review[]            @relation("ClientReviews")
+  loyaltyStamps          LoyaltyStamp[]
+  loyaltyRewards         LoyaltyReward[]
+  loyaltyAdjustments     LoyaltyAdjustment[] @relation("AdjustmentTarget")
+  loyaltyAdjustmentsMade LoyaltyAdjustment[] @relation("AdjustmentAuthor")
 
   @@map("users")
 }
 
 model Barber {
-  id       String  @id @default(uuid())
-  userId   String  @unique @map("user_id")
+  id        String  @id @default(uuid())
+  userId    String  @unique @map("user_id")
   bio       String?
   instagram String?
   isActive  Boolean @default(true) @map("is_active")
 
-  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  services     BarberService[]
-  schedules    Schedule[]
-  blocks       ScheduleBlock[]
-  appointments Appointment[]
-  certificates Certificate[]
-  reviews      Review[]
-  portfolio    PortfolioPhoto[]
+  user          User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  services      BarberService[]
+  schedules     Schedule[]
+  blocks        ScheduleBlock[]
+  appointments  Appointment[]
+  certificates  Certificate[]
+  reviews       Review[]
+  portfolio     PortfolioPhoto[]
+  loyaltyStamps LoyaltyStamp[]
 
   @@map("barbers")
 }
@@ -107,12 +119,13 @@ model PortfolioPhoto {
 }
 
 model Service {
-  id          String  @id @default(uuid())
-  name        String
-  description String?
-  durationMin Int     @map("duration_min")
-  price       Decimal @db.Decimal(10, 2)
-  isActive    Boolean @default(true) @map("is_active")
+  id               String  @id @default(uuid())
+  name             String
+  description      String?
+  durationMin      Int     @map("duration_min")
+  price            Decimal @db.Decimal(10, 2)
+  isActive         Boolean @default(true) @map("is_active")
+  countsForLoyalty Boolean @default(false) @map("counts_for_loyalty")
 
   barbers      BarberService[]
   appointments Appointment[]
@@ -135,8 +148,8 @@ model Schedule {
   id        String  @id @default(uuid())
   barberId  String  @map("barber_id")
   dayOfWeek Int     @map("day_of_week") // 0=Domingo ... 6=Sábado
-  startTime String  @map("start_time")  // "09:00"
-  endTime   String  @map("end_time")    // "18:00"
+  startTime String  @map("start_time") // "09:00"
+  endTime   String  @map("end_time") // "18:00"
   isActive  Boolean @default(true) @map("is_active")
 
   barber Barber @relation(fields: [barberId], references: [id], onDelete: Cascade)
@@ -162,25 +175,29 @@ model ScheduleBlock {
 }
 
 model Appointment {
-  id        String            @id @default(uuid())
-  clientId  String?           @map("client_id")
-  guestName String?          @map("guest_name")
-  guestEmail String?         @map("guest_email")
-  guestPhone String?         @map("guest_phone")
-  barberId  String            @map("barber_id")
-  serviceId String            @map("service_id")
-  startAt   DateTime          @map("start_at")
-  endAt     DateTime          @map("end_at")
-  status         AppointmentStatus @default(PENDING)
-  notes          String?
-  reminderSentAt DateTime?         @map("reminder_sent_at")
-  createdAt      DateTime          @default(now()) @map("created_at")
-  updatedAt      DateTime          @updatedAt @map("updated_at")
+  id              String            @id @default(uuid())
+  clientId        String?           @map("client_id")
+  guestName       String?           @map("guest_name")
+  guestEmail      String?           @map("guest_email")
+  guestPhone      String?           @map("guest_phone")
+  barberId        String            @map("barber_id")
+  serviceId       String            @map("service_id")
+  startAt         DateTime          @map("start_at")
+  endAt           DateTime          @map("end_at")
+  status          AppointmentStatus @default(PENDING)
+  notes           String?
+  reminderSentAt  DateTime?         @map("reminder_sent_at")
+  pricePaid       Decimal           @map("price_paid") @db.Decimal(10, 2)
+  loyaltyRewardId String?           @unique @map("loyalty_reward_id")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
 
-  client  User?   @relation("ClientAppointments", fields: [clientId], references: [id])
-  barber  Barber  @relation(fields: [barberId], references: [id])
-  service Service @relation(fields: [serviceId], references: [id])
-  review  Review?
+  client        User?          @relation("ClientAppointments", fields: [clientId], references: [id])
+  barber        Barber         @relation(fields: [barberId], references: [id])
+  service       Service        @relation(fields: [serviceId], references: [id])
+  review        Review?
+  loyaltyReward LoyaltyReward? @relation("RewardAppointment", fields: [loyaltyRewardId], references: [id], onDelete: SetNull)
+  loyaltyStamp  LoyaltyStamp?
 
   @@index([barberId, startAt, status])
   @@index([clientId, startAt])
@@ -229,4 +246,73 @@ model VerificationToken {
 
   @@index([userId, type])
   @@map("verification_tokens")
+}
+
+/// Un sello de la tarjeta de fidelidad. appointmentId null = sello de ajuste manual.
+/// rewardId null = sello libre (aún no consumido por una recompensa).
+model LoyaltyStamp {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  appointmentId String?  @unique @map("appointment_id")
+  barberId      String?  @map("barber_id")
+  adjustmentId  String?  @map("adjustment_id")
+  rewardId      String?  @map("reward_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  appointment Appointment?       @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
+  barber      Barber?            @relation(fields: [barberId], references: [id], onDelete: SetNull)
+  adjustment  LoyaltyAdjustment? @relation(fields: [adjustmentId], references: [id], onDelete: SetNull)
+  reward      LoyaltyReward?     @relation(fields: [rewardId], references: [id], onDelete: SetNull)
+
+  @@index([userId, rewardId])
+  @@index([barberId, createdAt])
+  @@map("loyalty_stamps")
+}
+
+/// Corte gratis ganado al completar la tarjeta.
+model LoyaltyReward {
+  id        String              @id @default(uuid())
+  userId    String              @map("user_id")
+  status    LoyaltyRewardStatus @default(AVAILABLE)
+  earnedAt  DateTime            @default(now()) @map("earned_at")
+  expiresAt DateTime?           @map("expires_at")
+  updatedAt DateTime            @updatedAt @map("updated_at")
+
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stamps      LoyaltyStamp[]
+  appointment Appointment?   @relation("RewardAppointment")
+
+  @@index([userId, status])
+  @@map("loyalty_rewards")
+}
+
+/// Ajuste manual de sellos hecho por un admin (auditoría).
+/// CHECK en SQL: delta distinto de cero y entre -20 y 20.
+model LoyaltyAdjustment {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  adminId   String   @map("admin_id")
+  delta     Int
+  reason    String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user   User           @relation("AdjustmentTarget", fields: [userId], references: [id], onDelete: Cascade)
+  admin  User           @relation("AdjustmentAuthor", fields: [adminId], references: [id])
+  stamps LoyaltyStamp[]
+
+  @@index([userId, createdAt])
+  @@map("loyalty_adjustments")
+}
+
+/// Configuración del programa de fidelidad. Fila única (id = 1).
+/// CHECK en SQL: id = 1, stampsRequired entre 2 y 20 y rewardValidityDays nulo o entre 7 y 365.
+model LoyaltySettings {
+  id                 Int      @id @default(1)
+  isActive           Boolean  @default(true) @map("is_active")
+  stampsRequired     Int      @default(6) @map("stamps_required")
+  rewardValidityDays Int?     @default(90) @map("reward_validity_days")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("loyalty_settings")
 }
