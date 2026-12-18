@@ -260,7 +260,7 @@ model LoyaltyStamp {
   createdAt     DateTime @default(now()) @map("created_at")
 
   user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  appointment Appointment?       @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  appointment Appointment?       @relation(fields: [appointmentId], references: [id], onDelete: Restrict)
   barber      Barber?            @relation(fields: [barberId], references: [id], onDelete: SetNull)
   adjustment  LoyaltyAdjustment? @relation(fields: [adjustmentId], references: [id], onDelete: SetNull)
   reward      LoyaltyReward?     @relation(fields: [rewardId], references: [id], onDelete: SetNull)
@@ -288,6 +288,7 @@ model LoyaltyReward {
 }
 
 /// Ajuste manual de sellos hecho por un admin (auditoría).
+/// CHECK en SQL: delta distinto de cero y entre -20 y 20.
 model LoyaltyAdjustment {
   id        String   @id @default(uuid())
   userId    String   @map("user_id")
@@ -305,6 +306,7 @@ model LoyaltyAdjustment {
 }
 
 /// Configuración del programa de fidelidad. Fila única (id = 1).
+/// CHECK en SQL: id = 1, stampsRequired entre 2 y 20 y rewardValidityDays nulo o entre 7 y 365.
 model LoyaltySettings {
   id                 Int      @id @default(1)
   isActive           Boolean  @default(true) @map("is_active")
