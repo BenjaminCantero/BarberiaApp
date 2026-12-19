@@ -4,6 +4,8 @@ import { useAuthStore } from '../store/auth.store';
 import { useLogout } from '../hooks/useAuth';
 import { useMyBarber } from '../hooks/useBarbers';
 import { ThemeToggle } from './ThemeToggle';
+import { brand } from '../config/brand';
+import { BrandMark } from './BrandMark';
 
 const ROLE_LABEL = { ADMIN: 'Administrador', BARBER: 'Barbero', CLIENT: 'Cliente' } as const;
 const DASHBOARD = { ADMIN: '/dashboard/admin', BARBER: '/dashboard/barber', CLIENT: '/dashboard/client' } as const;
@@ -68,9 +70,8 @@ export function AppNavbar() {
 
   return (
     <header className="app-nav">
-      <Link to="/" className="brand-mark" aria-label="Dragon Studio, inicio">
-        <img src="/brand/dragon-logo.webp" width="40" height="40" className="dragon-nav-logo" alt="" />
-        <span>Dragon Studio</span>
+      <Link to="/" className="brand-mark" aria-label={`${brand.name}, inicio`}>
+        <BrandMark />
       </Link>
 
       <nav className="nav-links" aria-label="Principal">

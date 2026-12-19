@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthStore } from '../store/auth.store';
 import { useProfile, useUpdateProfile, useChangePassword } from '../hooks/useProfile';
-import { AppNavbar } from '../components/AppNavbar';
+import { DashboardHeader, DashboardLayout } from '../components/DashboardLayout';
 
 export function ProfilePage() {
   const { user } = useAuthStore();
@@ -66,15 +66,10 @@ export function ProfilePage() {
   };
 
   return (
-    <div className="app-shell">
-      <AppNavbar />
-
-      <main className="mx-auto max-w-2xl px-4 py-10">
-        <p className="section-eyebrow">Cuenta</p>
-        <h1 className="mt-1 text-3xl font-black text-slate-900">Mi perfil</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Actualiza tu información personal y contraseña.
-        </p>
+    <DashboardLayout role={user?.role === 'ADMIN' ? 'Administrador' : user?.role === 'BARBER' ? 'Barbero' : 'Cliente'} dashboardPath={dashboardLink}
+      items={[{ id: 'dashboard', label: 'Volver a mi panel', icon: 'overview', href: dashboardLink }, { id: 'profile', label: 'Mi perfil', icon: 'profile', href: '/profile' }]} activeId="profile">
+      <div className="workspace-profile">
+        <DashboardHeader title="Mi perfil" description="Actualiza tu información personal y contraseña." />
 
         {isLoading ? (
           <div className="mt-12 text-center text-slate-400">Cargando...</div>
@@ -216,7 +211,7 @@ export function ProfilePage() {
             </div>
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

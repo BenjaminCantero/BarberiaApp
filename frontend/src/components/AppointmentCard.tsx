@@ -11,6 +11,7 @@ import { SHOP_TIMEZONE, shopDate, shopTime, shopWallTimeToIso } from '../lib/age
 interface Props {
   appointment: Appointment;
   viewAs: 'CLIENT' | 'BARBER' | 'ADMIN';
+  variant?: 'standard' | 'pass';
 }
 
 // Fechas y horas siempre en la zona de la barbería, no la del navegador.
@@ -26,7 +27,7 @@ function toShopInput(iso: string): string {
   return `${shopDate(iso)}T${shopTime(iso)}`;
 }
 
-export function AppointmentCard({ appointment, viewAs }: Props) {
+export function AppointmentCard({ appointment, viewAs, variant = 'standard' }: Props) {
   const update = useUpdateAppointmentStatus();
   const reschedule = useRescheduleAppointment();
   const createReview = useCreateReview();
@@ -67,16 +68,24 @@ export function AppointmentCard({ appointment, viewAs }: Props) {
   };
 
   return (
-    <div className={`agenda-card flex flex-col gap-4 p-5${isPast ? ' agenda-card--past' : ''}`}>
-      <div className="flex items-start justify-between gap-2">
+    <div className={`agenda-card appointment-card flex flex-col gap-4 p-5${isPast ? ' agenda-card--past' : ''}${variant === 'pass' ? ' appointment-card--pass' : ''}`}>
+      {variant === 'pass' && <div className="appointment-pass-head"><h2>Tu próximo turno</h2><StatusBadge status={status} /></div>}
+      <div className="appointment-card-heading flex items-start justify-between gap-2">
         <div>
           <p className="text-lg font-black text-slate-950">{service.name}</p>
           <p className="text-sm font-medium text-slate-500">{formatDate(startAt)} – {shopTime(endAt)}</p>
         </div>
-        <StatusBadge status={status} />
+        {variant !== 'pass' && <StatusBadge status={status} />}
       </div>
 
-      <div className="space-y-1 text-sm text-slate-600">
+      <div className="appointment-card-details">
+        <time className="appointment-date-tile" dateTime={startAt} aria-label={formatDate(startAt)}>
+          <span>{new Date(startAt).toLocaleDateString('es-CL', { weekday: 'short', timeZone: SHOP_TIMEZONE })}</span>
+          <strong>{shopDate(startAt).slice(8)}</strong>
+          <span>{new Date(startAt).toLocaleDateString('es-CL', { month: 'long', timeZone: SHOP_TIMEZONE })}</span>
+        </time>
+        <div className="space-y-1 text-sm text-slate-600">
+        {variant === 'pass' && <p className="appointment-pass-time">{shopTime(startAt)}<span>hasta las {shopTime(endAt)}</span></p>}
         {viewAs === 'CLIENT' && (
           <p>Barbero: <span className="font-bold text-slate-800">{barber.user.name}</span></p>
         )}
@@ -87,6 +96,7 @@ export function AppointmentCard({ appointment, viewAs }: Props) {
         )}
         <p>Servicio: <span className="font-bold">{service.durationMin} min · <span className="text-brand-700">{formatPrice(service.price)}</span></span></p>
         {notes && <p className="italic text-slate-400">"{notes}"</p>}
+        </div>
       </div>
 
       {/* Panel de reprogramación */}

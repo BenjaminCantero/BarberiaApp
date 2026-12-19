@@ -1,0 +1,216 @@
+/* Identidad pública Turno. Los paneles heredan esta paleta y refinan sus tokens. */
+:root {
+  --page: #f2f5fa; --surface: #fff; --surface-2: #edf2f8; --surface-3: #e0e7f0;
+  --line: #dee5ee; --line-2: #c4cfdd; --ink: #173553; --muted: #596a7e;
+  --faint: #64758a; --faint-2: #64758a; --danger: #b33135; --on-ink: #fff;
+  --ink-hover: #224c72; --input-bg: #fff; --chip-ink: #425c76; --nav-bg: #fff;
+  --overlay: rgb(255 255 255 / .94); --shadow: rgb(23 53 83 / .1);
+  --stripe: rgb(23 53 83 / .025); --soft: #edf2f8; --soft-strong: #173553;
+  --rail: #173553; --panel: #fff; --th: #f7f9fc;
+  --tint-blue: #edf3ff; --tint-red: #fbecee; --tint-red-2: #fff3f3;
+  --tint-green: #eaf5ee; --tint-green-2: #f0f8f2; --tint-amber: #fff3d9; --tint-amber-2: #fff7e7;
+  --ink-green: #236746; --ink-amber: #83550b; --ink-blue: #315ca5; --trend-up: #236746;
+  --serif: 'DM Sans', sans-serif; --accent: #c94b32; --accent-hover: #b13c27; --accent-soft: #fff0eb;
+  --public-navy: #173553; --radius: 14px;
+  --meter-1: #2f8963; --meter-2: #507cba; --meter-3: #d19b39; --meter-4: #c5cedb;
+}
+:root[data-theme='light'] {
+  --page: #f2f5fa; --surface: #fff; --surface-2: #edf2f8; --surface-3: #e0e7f0;
+  --line: #dee5ee; --line-2: #c4cfdd; --ink: #173553; --muted: #596a7e;
+  --faint: #64758a; --faint-2: #64758a; --danger: #b33135; --on-ink: #fff;
+  --ink-hover: #224c72; --input-bg: #fff; --chip-ink: #425c76; --nav-bg: #fff;
+  --overlay: rgb(255 255 255 / .94); --shadow: rgb(23 53 83 / .1); --stripe: rgb(23 53 83 / .025);
+  --soft: #edf2f8; --soft-strong: #173553; --rail: #173553; --panel: #fff; --th: #f7f9fc;
+  --tint-blue: #edf3ff; --tint-red: #fbecee; --tint-red-2: #fff3f3; --tint-green: #eaf5ee;
+  --tint-green-2: #f0f8f2; --tint-amber: #fff3d9; --tint-amber-2: #fff7e7;
+  --ink-green: #236746; --ink-amber: #83550b; --ink-blue: #315ca5; --trend-up: #236746;
+  --meter-1: #2f8963; --meter-2: #507cba; --meter-3: #d19b39; --meter-4: #c5cedb;
+}
+:root[data-theme='dark'] {
+  --page: #101e2d; --surface: #192b3e; --surface-2: #21364c; --surface-3: #30465d;
+  --line: #304459; --line-2: #496078; --ink: #edf3fa; --muted: #b6c5d7; --faint: #a7b9ce; --faint-2: #a7b9ce;
+  --danger: #ffb3b6; --on-ink: #112638; --ink-hover: #fff; --input-bg: #152739; --chip-ink: #d1dfed; --nav-bg: #192b3e;
+  --overlay: rgb(25 43 62 / .96); --shadow: rgb(0 0 0 / .2); --stripe: rgb(255 255 255 / .025);
+  --soft: #21364c; --soft-strong: #315578; --rail: #132c44; --panel: #192b3e; --th: #1b3046;
+  --tint-blue: #203c5c; --tint-red: #4b2b38; --tint-red-2: #3b2633;
+  --tint-green: #1c4139; --tint-green-2: #1a3733; --tint-amber: #413825; --tint-amber-2: #393324;
+  --ink-green: #a0deba; --ink-amber: #f3d086; --ink-blue: #b0cffc; --trend-up: #a0deba;
+  --accent: #ee8e75; --accent-hover: #ffa48c; --accent-soft: #41353a;
+  --meter-1: #73c69a; --meter-2: #90b5ec; --meter-3: #ddb76c; --meter-4: #4b6077;
+}
+html { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+::selection { background: var(--accent); color: var(--on-ink); }
+:focus-visible { outline-color: var(--accent); }
+input, select, textarea { accent-color: var(--accent); caret-color: var(--accent); }
+.turno-brand { display: inline-flex; align-items: baseline; color: inherit; font-family: var(--body); font-size: 36px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.turno-brand > span { color: var(--accent); }
+.app-nav { padding: 16px max(20px, calc((100vw - 1240px)/2)); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.app-nav::after { display: none; }
+.brand-mark { font-family: var(--body); letter-spacing: -.02em; font-weight: 700; }
+.brand-mark > .turno-brand { display: inline-flex; }
+.brand-icon { background: url('/brand/turno-mark.svg') center/cover; border-radius: 10px; }
+.nav-links a { text-transform: none; letter-spacing: 0; font-size: 13px; }
+.nav-links a::after { background: var(--accent); }
+.app-shell h1 { font-weight: 650; letter-spacing: -.03em; line-height: 1.15; }
+.app-shell .text-slate-300, .app-shell .text-slate-200 { color: var(--muted); }
+.btn-primary, .btn-brand { background: var(--accent); border-color: var(--accent); color: var(--on-ink); }
+.btn-primary:hover, .btn-brand:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-secondary { border-color: var(--line-2); }
+.input-field:focus { border-color: var(--accent); outline-color: var(--accent); }
+.input-field::placeholder { color: var(--muted); opacity: 1; }
+.section-eyebrow { display: none; }
+.speed-lines::before, .dash-hero::before, .profile-hero::before { display: none; }
+.dash-hero { border-color: var(--line); padding: 32px; }
+.dash-hero h1 { font-size: 36px; }
+.auth-art { background: #173553; }
+.auth-art::before { background: url('/brand/turno-tools.webp') center/cover; opacity: .18; filter: none; }
+.auth-art::after { background: rgb(23 53 83 / .25); }
+.auth-art .brand-mark, .auth-art h2, .auth-art .text-brand-300 { color: #fff; }
+.auth-art .text-slate-300 { color: #d8e5f3; }
+.auth-art h2 { font-weight: 550; font-size: 42px; line-height: 1.15; }
+.auth-card { box-shadow: 0 18px 60px var(--shadow); border-color: var(--line); border-radius: 18px; }
+.manga-cell-btn { border: 1px solid var(--line); border-radius: 12px; }
+.manga-cell-btn img { filter: none; }
+.manga-cell-btn:hover img, .manga-cell-btn:focus-visible img { transform: scale(1.025); }
+.profile-hero { border-color: var(--line); padding: 36px; }
+.profile-avatar { border-color: var(--line-2); }
+.field-label { text-transform: none; letter-spacing: 0; }
+.turno-home h1, .turno-home h2, .turno-home h3 { font-family: var(--body); font-weight: 600; }
+.turno-hero { max-width: 1320px; margin: auto; padding: 64px 40px 56px; display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 62px; }
+.turno-hero-copy h1 { font-size: clamp(42px, 4.5vw, 66px); letter-spacing: -.04em; line-height: 1.06; }
+.turno-hero-copy > p:not(.turno-hero-note) { margin-top: 25px; color: var(--muted); font-size: 16px; line-height: 1.85; max-width: 47ch; }
+.turno-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.turno-hero-note { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; margin-top: 22px; }
+.turno-hero-note svg { width: 17px; height: 17px; color: var(--ink-green); }
+.turno-hero-media { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.turno-hero-media > img { width: 100%; aspect-ratio: 1.2; object-fit: cover; }
+.turno-hero-media figcaption { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 20px 24px; }
+.turno-hero-media .turno-brand { font-size: 26px; }
+.turno-hero-media figcaption > span { font-size: 11px; color: var(--muted); }
+.turno-public-wrap { max-width: 1240px; margin: auto; padding-inline: 40px; }
+.turno-home-section { padding-block: 64px; border-top: 1px solid var(--line); scroll-margin-top: 110px; }
+.turno-home-section h2 { font-size: 32px; letter-spacing: -.035em; line-height: 1.2; }
+.turno-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 30px; }
+.turno-section-heading p, .turno-section-intro p { margin-top: 13px; font-size: 14px; color: var(--muted); line-height: 1.8; }
+.turno-services { display: grid; grid-template-columns: .8fr 1.2fr; gap: 80px; }
+.turno-section-intro p { max-width: 35ch; }
+.turno-text-link { display: inline-flex; align-items: center; gap: 12px; color: var(--accent); font-weight: 600; font-size: 13px; text-decoration: underline; text-underline-offset: 5px; }
+.turno-section-intro > .turno-text-link { margin-top: 26px; }
+.turno-text-link:hover { color: var(--accent-hover); }
+.turno-service-list { display: grid; }
+.turno-service-list > a { display: grid; grid-template-columns: minmax(0, 1fr) auto 20px; align-items: center; gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.turno-service-list > a:first-child { padding-top: 0; }
+.turno-service-list > a:last-child { border-bottom: 0; }
+.turno-service-list h3 { font-size: 19px; }
+.turno-service-list p { margin-top: 6px; font-size: 12px; line-height: 1.8; color: var(--muted); }
+.turno-service-list strong { font-size: 20px; letter-spacing: -.02em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.turno-service-list > a:hover h3, .turno-service-list > a:hover > svg { color: var(--accent); }
+.turno-team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.turno-team > a { padding: 28px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); transition: border-color .15s; }
+.turno-team > a:hover { border-color: var(--accent); }
+.turno-team-person { display: flex; align-items: center; gap: 15px; }
+.turno-team-person img, .turno-team-initials { width: 60px; height: 60px; border-radius: 50%; flex: none; object-fit: cover; }
+.turno-team-initials { display: grid; place-items: center; background: var(--surface-2); color: var(--ink); font-size: 19px; font-weight: 600; }
+.turno-team-person h3 { font-size: 18px; }
+.turno-team-person div > span { display: block; color: var(--muted); font-size: 11px; margin-top: 5px; }
+.turno-team > a > p { margin-block: 22px; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.turno-gallery-empty { display: flex; align-items: center; gap: 24px; padding: 32px; border: 1px dashed var(--line-2); border-radius: 14px; }
+.turno-gallery-empty > svg { width: 36px; height: 36px; flex: none; color: var(--muted); }
+.turno-gallery-empty > div { flex: 1; }
+.turno-gallery-empty h3 { font-size: 18px; }
+.turno-gallery-empty p { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.turno-gallery-empty > a { flex: none; }
+.turno-public-empty { display: grid; align-content: center; gap: 12px; min-height: 180px; padding: 26px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.turno-public-empty h3 { font-size: 18px; }
+.turno-public-empty > p { color: var(--muted); line-height: 1.8; }
+.turno-public-empty button { justify-self: start; }
+.turno-contact { display: flex; justify-content: space-between; gap: 30px; }
+.turno-contact > div { display: grid; gap: 14px; color: var(--muted); }
+.turno-contact a { text-decoration: underline; text-underline-offset: 4px; }
+.turno-closing { display: flex; justify-content: space-between; align-items: center; gap: 30px; padding: 60px max(40px, calc((100vw - 1160px)/2)); background: #173553; color: #fff; }
+.turno-closing h2 { font-size: 42px; line-height: 1.1; letter-spacing: -.035em; }
+.turno-closing p { margin-top: 20px; color: #ccdaea; font-size: 14px; }
+.turno-closing .btn-primary { flex: none; background: #fff; color: #173553; border-color: #fff; }
+.turno-closing .btn-primary:hover { background: #edf2f8; }
+.turno-public-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 36px max(40px, calc((100vw - 1160px)/2)); background: var(--surface); }
+.turno-public-footer .turno-brand { font-size: 32px; }
+.turno-public-footer nav { display: flex; flex-wrap: wrap; gap: 24px; font-size: 13px; }
+.turno-public-footer nav a:hover { color: var(--accent); }
+.turno-public-footer > span { font-size: 12px; color: var(--muted); }
+.workspace-profile { max-width: 760px; }
+@media (max-width: 1050px) {
+  .turno-hero { gap: 36px; padding: 48px 30px; }
+  .turno-services { gap: 40px; }
+  .turno-team { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .turno-gallery-empty { flex-wrap: wrap; }
+}
+@media (max-width: 700px) {
+  .turno-hero { grid-template-columns: 1fr; padding: 36px 20px 42px; gap: 32px; }
+  .turno-hero-copy h1 { font-size: 42px; }
+  .turno-hero-copy > p:not(.turno-hero-note) { font-size: 15px; margin-top: 20px; }
+  .turno-hero-actions { margin-top: 26px; }
+  .turno-hero-actions > a { padding-inline: 16px; font-size: 13px; }
+  .turno-hero-media > img { aspect-ratio: 1.55; }
+  .turno-hero-media figcaption { padding: 16px 20px; }
+  .turno-public-wrap { padding-inline: 20px; }
+  .turno-home-section { padding-block: 40px; }
+  .turno-services { grid-template-columns: 1fr; gap: 30px; }
+  .turno-home-section h2 { font-size: 28px; }
+  .turno-section-heading { align-items: flex-start; flex-direction: column; gap: 20px; }
+  .turno-service-list > a { gap: 14px; }
+  .turno-service-list h3 { font-size: 17px; }
+  .turno-service-list strong { font-size: 18px; }
+  .turno-team { grid-template-columns: 1fr; }
+  .turno-gallery-empty { padding: 24px; gap: 18px; }
+  .turno-gallery-empty > div { flex-basis: calc(100% - 60px); }
+  .turno-closing { padding: 40px 24px; flex-direction: column; align-items: flex-start; }
+  .turno-closing h2 { font-size: 34px; }
+  .turno-public-footer { padding: 30px 24px; }
+  .turno-public-footer > span { width: 100%; }
+  .turno-contact { flex-direction: column; }
+  .dash-hero { padding: 24px; }
+  .dash-hero h1 { font-size: 30px; }
+  .app-nav .brand-mark .turno-brand { display: inline-flex; font-size: 31px; }
+  .app-nav .brand-mark .turno-brand > span { display: inline; }
+}
+
+/* Una entrada que ya permite elegir el servicio, en lugar de un hero genérico. */
+.turno-home .turno-hero { max-width: none; padding: 64px max(40px, calc((100vw - 1240px)/2)); background: #173553; color: #fff; grid-template-columns: 1.1fr 1fr; gap: 70px; }
+.turno-home .turno-hero-copy h1 { font-size: clamp(48px, 5.8vw, 82px); font-weight: 500; line-height: .99; }
+.turno-home .turno-hero-copy > p:not(.turno-hero-note) { color: #ccdaea; font-size: 15px; max-width: 42ch; margin-top: 24px; }
+.turno-home .turno-hero-media { border-radius: 0; border: 0; background: transparent; }
+.turno-home .turno-hero-media > img { aspect-ratio: .91; object-position: 68% center; }
+.turno-home .turno-hero-media figcaption { padding: 18px 0 0; color: #fff; }
+.turno-home .turno-hero-media figcaption > span { color: #ccdaea; }
+.turno-home .turno-hero-media .turno-brand > span { color: #ee8e75; }
+.turno-home .turno-hero-actions .btn-primary { background: #ee8e75; border-color: #ee8e75; color: #173553; }
+.turno-home .turno-hero-actions .btn-primary:hover { background: #ffa48c; }
+.turno-home .turno-hero-actions .btn-secondary { border-color: #69839c; color: #fff; }
+.turno-home .turno-hero-actions .btn-secondary:hover { background: #294b6a; }
+.turno-home .turno-hero-note { color: #ccdaea; }
+.turno-home .turno-hero-note svg { color: #b9e7cb; }
+.hero-service-picker { display: grid; gap: 0; margin: 28px 0 0; padding: 0; border: 0; max-width: 480px; }
+.hero-service-picker legend { margin-bottom: 12px; font-size: 14px; font-weight: 500; }
+.hero-service-picker label { display: flex; align-items: center; gap: 14px; min-height: 65px; padding: 14px 0; border-bottom: 1px solid #4b6681; cursor: pointer; }
+.hero-service-picker input { width: 17px; height: 17px; accent-color: #ee8e75; flex: none; }
+.hero-service-picker label > span { flex: 1; min-width: 0; }
+.hero-service-picker strong { display: block; font-size: 14px; font-weight: 550; }
+.hero-service-picker small { display: block; color: #ccdaea; font-size: 11px; margin-top: 3px; }
+.hero-service-picker b { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hero-service-picker label:has(input:checked) strong { color: #ffb4a0; }
+.manga-cell.has-booking { position: relative; }
+.has-booking .manga-caption { bottom: 62px; }
+.gallery-book-link { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 42px; padding: 10px 14px; background: var(--surface); color: var(--ink); border-radius: 6px; font-size: 12px; font-weight: 600; }
+.gallery-book-link:hover { background: var(--ink); color: var(--on-ink); }
+@media (max-width: 1050px) { .turno-home .turno-hero { padding-inline: 30px; gap: 40px; } }
+@media (max-width: 700px) {
+  .turno-home .turno-hero { grid-template-columns: 1fr; padding: 36px 24px 30px; gap: 32px; }
+  .turno-home .turno-hero-copy h1 { font-size: 54px; }
+  .turno-home .turno-hero-media > img { aspect-ratio: 1.6; }
+  .turno-home .turno-hero-copy > p:not(.turno-hero-note) { font-size: 14px; }
+  .hero-service-picker { margin-top: 24px; }.hero-service-picker label { min-height: 62px; }
+  .hero-service-picker b { font-size: 15px; }
+  .turno-home .turno-hero-actions { gap: 10px; }
+  .turno-home .turno-hero-actions > a { padding-inline: 14px; }
+}

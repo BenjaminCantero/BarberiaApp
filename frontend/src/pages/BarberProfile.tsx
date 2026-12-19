@@ -102,7 +102,6 @@ export function BarberProfile() {
             ) : (
               <div className="profile-avatar" aria-hidden="true">{initials}</div>
             )}
-            <p className="section-eyebrow">Barbero · Dragon Studio</p>
             <h1 className="mt-2 text-3xl">{barber.user.name}</h1>
             {barber.rating && barber.rating.count > 0 && (
               <div className="mt-2 flex justify-center">
@@ -137,7 +136,6 @@ export function BarberProfile() {
 
           {certificates && certificates.length > 0 && (
             <div className="panel p-6">
-              <p className="section-eyebrow">Formación y certificaciones</p>
               <h2 className="mt-1 mb-5 text-xl font-black text-slate-900">Diplomas y estudios</h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -206,7 +204,6 @@ export function BarberProfile() {
 
         <div className="lg:col-span-2 space-y-6">
           <div className="surface p-6 md:p-8">
-            <p className="section-eyebrow">Reserva</p>
             <h2 className="panel-title mb-3 mt-2 !text-3xl">Elige tu hora</h2>
             <p className="mb-6 text-sm text-slate-500">Elige servicio, fecha y horario. Al confirmar solo te pediremos tus datos de contacto.</p>
 
@@ -302,7 +299,6 @@ export function BarberProfile() {
 
           {!!portfolio?.length && (
             <section className="surface p-6 md:p-8" aria-labelledby="portfolio-title">
-              <p className="section-eyebrow">Portafolio</p>
               <h2 id="portfolio-title" className="panel-title mb-5 mt-2 !text-3xl">Sus trabajos</h2>
               <PortfolioGallery
                 items={portfolio.map((p) => ({

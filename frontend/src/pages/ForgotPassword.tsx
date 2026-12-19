@@ -1,3 +1,4 @@
+import { BrandMark } from '../components/BrandMark';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { authApi } from '../api/auth.api';
@@ -25,8 +26,7 @@ export function ForgotPassword() {
     <div className="app-shell grid min-h-screen place-items-center p-4">
       <div className="w-full max-w-md auth-card p-6 sm:p-8">
         <Link to="/" className="brand-mark mb-8">
-          <span className="brand-icon">DS</span>
-          <span>Dragon Studio</span>
+          <BrandMark />
         </Link>
         <h1 className="text-3xl font-black text-slate-950">Recuperar contraseña</h1>
         <p className="mb-8 mt-2 text-slate-500">

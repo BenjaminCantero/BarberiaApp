@@ -1,220 +1,55 @@
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { AppNavbar } from '../components/AppNavbar';
-import { HeroLogo } from '../components/HeroLogo';
-import { PortfolioGallery, STUDIO_FALLBACK, type GalleryItem } from '../components/PortfolioGallery';
+import { BrandMark } from '../components/BrandMark';
+import { DashboardIcon } from '../components/DashboardLayout';
+import { PortfolioGallery, type GalleryItem } from '../components/PortfolioGallery';
 import { useBarbers } from '../hooks/useBarbers';
 import { usePublicPortfolio } from '../hooks/usePortfolio';
 import { formatPrice } from '../lib/format';
-import { InstagramIcon } from '../components/InstagramIcon';
-
-const INSTAGRAM_URL = 'https://www.instagram.com/dragonstudio.cl/';
-const WHATSAPP_URL = 'https://wa.me/56982984323';
-const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Soto+mayor+426+Nueva+Imperial';
-
-function initials(name: string) {
-  return name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
-}
+import { brand } from '../config/brand';
 
 export function Home() {
   const { data: barbers, isLoading, isError, refetch } = useBarbers();
   const { data: photos } = usePublicPortfolio(12);
+  const [selectedServiceId, setSelectedServiceId] = useState('');
+  const services = [...new Map(barbers?.flatMap((barber) => barber.services.map(({ service }) => [service.id, { ...service, barberId: barber.id }] as const))).values()];
+  const selectedService = services.find((service) => service.id === selectedServiceId) ?? services[0];
+  const gallery: GalleryItem[] = (photos ?? []).map((photo) => ({
+    id: photo.id, src: photo.imageUrl,
+    alt: photo.caption ? `Trabajo: ${photo.caption}` : `Trabajo de ${photo.barber?.user.name ?? brand.name}`,
+    caption: photo.caption,
+    barber: photo.barber ? { id: photo.barber.id, name: photo.barber.user.name } : undefined,
+  }));
 
-  const services = [
-    ...new Map(
-      barbers?.flatMap((barber) =>
-        barber.services.map(({ service }) => [service.id, { ...service, barberId: barber.id }] as const),
-      ),
-    ).values(),
-  ];
+  return <div className="app-shell turno-home">
+    <AppNavbar />
+    <main>
+      <section className="turno-hero">
+        <div className="turno-hero-copy"><h1>Tu próximo<br />buen corte.</h1><p>Un corte, un cambio, tu momento. Elige qué te hacemos y encuentra tu próximo turno.</p>{services.length > 0 && <fieldset className="hero-service-picker"><legend>¿Qué te hacemos?</legend>{services.map((service) => <label key={service.id}><input type="radio" name="hero-service" value={service.id} checked={selectedService?.id === service.id} onChange={() => setSelectedServiceId(service.id)} /><span><strong>{service.name}</strong><small>{service.durationMin} minutos</small></span><b>{formatPrice(service.price)}</b></label>)}</fieldset>}<div className="turno-hero-actions"><Link to={selectedService ? `/barbers/${selectedService.barberId}?serviceId=${encodeURIComponent(selectedService.id)}` : '/barbers'} className="btn-primary">Ver horarios<DashboardIcon name="arrow" /></Link><Link to="/barbers" className="btn-secondary">Conocer al equipo</Link></div><p className="turno-hero-note"><DashboardIcon name="check" />Reserva sin crear cuenta. Confirmación por correo.</p></div>
+        <figure className="turno-hero-media"><img src="/brand/turno-tools.webp" alt="Composición editorial de tijeras, máquina de corte y peine sobre una superficie azul clara" width="1536" height="1024" fetchPriority="high" /><figcaption><BrandMark /><span>El oficio está en los detalles.</span></figcaption></figure>
+      </section>
 
-  const gallery: GalleryItem[] = photos?.length
-    ? photos.map((p) => ({
-        id: p.id,
-        src: p.imageUrl,
-        alt: p.caption ? `Trabajo: ${p.caption}` : `Trabajo de ${p.barber?.user.name ?? 'Dragon Studio'}`,
-        caption: p.caption,
-        barber: p.barber ? { id: p.barber.id, name: p.barber.user.name } : undefined,
-      }))
-    : STUDIO_FALLBACK;
-  const usingFallback = !photos?.length;
-
-  return (
-    <div className="app-shell dragon-home">
-      <AppNavbar />
-      <main>
-        {/* ── Hero ─────────────────────────────────────────────────────────── */}
-        <section className="hero speed-lines">
-          <div className="hero-inner">
-            <HeroLogo />
-            <h1>Tu estilo. Nuestro oficio.</h1>
-            <p className="hero-copy">
-              Fades limpios, diseños a mano y barba bien perfilada. Elige tu servicio, toma tu hora y deja el resto al
-              equipo.
-            </p>
-            <div className="hero-ctas">
-              <a href="#servicios" className="btn-primary">Reservar mi hora <span aria-hidden="true">↗</span></a>
-              <a href="#trabajos" className="btn-secondary">Ver trabajos</a>
-            </div>
-            <span className="hero-note">Sin crear cuenta · Recordatorio por correo</span>
-            <div className="hero-facts">
-              <span>Soto Mayor 426, Nueva Imperial</span>
-              <a href="tel:+56982984323">+56 9 8298 4323</a>
-              <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">WhatsApp ↗</a>
-            </div>
+      <div className="turno-public-wrap">
+        <section id="servicios" className="turno-home-section turno-services">
+          <div className="turno-section-intro"><h2>Encuentra tu próximo corte.</h2><p>Revisa el servicio y su precio. Después eliges quién te atiende y cuándo.</p><Link to="/barbers" className="turno-text-link">Conocer al equipo<DashboardIcon name="arrow" /></Link></div>
+          <div>
+            {isLoading && <div className="turno-public-empty" role="status">Cargando los servicios disponibles…</div>}
+            {isError && <div className="turno-public-empty" role="alert"><h3>No pudimos cargar los servicios</h3><p>Revisa tu conexión y vuelve a intentarlo.</p><button type="button" className="btn-secondary" onClick={() => { void refetch(); }}>Reintentar</button></div>}
+            {!isLoading && !isError && services.length === 0 && <div className="turno-public-empty"><h3>Estamos preparando la agenda</h3><p>Los servicios aparecerán aquí cuando estén disponibles para reservar.</p></div>}
+            <div className="turno-service-list">{services.map((service) => <Link key={service.id} to={`/barbers/${service.barberId}?serviceId=${encodeURIComponent(service.id)}`}><div><h3>{service.name}</h3><p>{service.durationMin} minutos{service.description ? ` · ${service.description}` : ''}</p></div><strong>{formatPrice(service.price)}</strong><DashboardIcon name="arrow" /></Link>)}</div>
           </div>
         </section>
 
-        <div className="home-wrap">
-          {/* ── Trabajos ───────────────────────────────────────────────────── */}
-          <section id="trabajos" className="home-section">
-            <div className="section-head">
-              <div>
-                <p className="section-eyebrow">Galería</p>
-                <h2>Trabajos del estudio</h2>
-              </div>
-              <a className="text-link" href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
-                Más en Instagram @dragonstudio.cl ↗
-              </a>
-            </div>
-            <PortfolioGallery items={gallery} showBarber={!usingFallback} max={12} />
-            {usingFallback && <p className="gallery-note">Fotos del Instagram del estudio. Pronto, los trabajos de cada barbero.</p>}
-          </section>
+        {!!barbers?.length && <section className="turno-home-section"><div className="turno-section-heading"><div><h2>Elige con quién va tu estilo.</h2><p>Conoce al equipo y encuentra a tu barbero.</p></div><Link to="/barbers" className="btn-secondary">Ver todo el equipo<DashboardIcon name="arrow" /></Link></div><div className="turno-team">{barbers.map((barber) => <Link to={`/barbers/${barber.id}`} key={barber.id}><div className="turno-team-person">{barber.user.avatarUrl ? <img src={barber.user.avatarUrl} width="64" height="64" alt="" /> : <span className="turno-team-initials" aria-hidden="true">{barber.user.name.split(' ').map((word) => word[0]).slice(0, 2).join('')}</span>}<div><h3>{barber.user.name}</h3><span>{barber.services.length} servicios disponibles</span></div></div><p>{barber.bio || 'Consulta sus servicios y encuentra el horario para tu próxima visita.'}</p><span className="turno-text-link">Ver perfil y reservar<DashboardIcon name="arrow" /></span></Link>)}</div></section>}
 
-          {/* ── Servicios + tarjeta del estudio ────────────────────────────── */}
-          <div className="home-grid home-section">
-            <section id="servicios">
-              <div className="section-head">
-                <div>
-                  <p className="section-eyebrow">Paso 1</p>
-                  <h2>Elige tu servicio</h2>
-                </div>
-                <p>Después eliges barbero y horario.</p>
-              </div>
+        <section id="trabajos" className="turno-home-section"><div className="turno-section-heading"><div><h2>El trabajo habla.</h2><p>Encuentra un trabajo que te guste y reserva con quien lo hizo.</p></div>{brand.contact.instagramUrl && <a className="turno-text-link" href={brand.contact.instagramUrl} target="_blank" rel="noreferrer">Ver Instagram<DashboardIcon name="arrow" /></a>}</div>{gallery.length ? <PortfolioGallery items={gallery} showBarber bookingLinks max={12} /> : <div className="turno-gallery-empty"><DashboardIcon name="scissors" /><div><h3>Pronto, nuevos trabajos por aquí.</h3><p>Mientras tanto, conoce a los barberos y explora sus servicios.</p></div><Link to="/barbers" className="btn-secondary">Conocer al equipo<DashboardIcon name="arrow" /></Link></div>}</section>
 
-              {isLoading && <p role="status" className="text-slate-500">Cargando servicios…</p>}
-              {isError && (
-                <div role="alert" className="panel p-6">
-                  <p>No pudimos cargar los servicios.</p>
-                  <button className="btn-secondary mt-4" onClick={() => refetch()}>Volver a intentar</button>
-                </div>
-              )}
-              {!isLoading && !isError && services.length === 0 && (
-                <p className="panel p-6">Estamos preparando la agenda. Escríbenos por WhatsApp para coordinar tu hora.</p>
-              )}
+        {(brand.contact.address || brand.contact.phone || brand.contact.whatsappUrl) && <section className="turno-home-section turno-contact"><h2>Nos vemos en el estudio.</h2><div>{brand.contact.address && <p>{brand.contact.address}</p>}{brand.contact.phone && <a href={`tel:${brand.contact.phone}`}>{brand.contact.phone}</a>}{brand.contact.whatsappUrl && <a href={brand.contact.whatsappUrl} target="_blank" rel="noreferrer">Escríbenos por WhatsApp</a>}{brand.contact.mapsUrl && <a href={brand.contact.mapsUrl} target="_blank" rel="noreferrer">Cómo llegar</a>}</div></section>}
+      </div>
 
-              <div className="service-list">
-                {services.map((service, i) => (
-                  <Link
-                    className="service-row"
-                    key={service.id}
-                    to={`/barbers/${service.barberId}?serviceId=${encodeURIComponent(service.id)}`}
-                  >
-                    <span className="service-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                    <div>
-                      <h3>{service.name}</h3>
-                      <p>{service.durationMin} min{service.description ? ` · ${service.description}` : ''}</p>
-                    </div>
-                    <strong>{formatPrice(service.price)}</strong>
-                    <span className="arrow" aria-hidden="true">↗</span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-
-            <aside className="shop-card">
-              <img src="/brand/dragon-logo.webp" width="96" height="96" alt="Logo de Dragon Studio" />
-              <h2>Dragon Studio</h2>
-              <p>Servicio de barbería premium privado.</p>
-              <a className="btn-primary" href="#servicios">Elegir servicio</a>
-              <dl>
-                <div><dt>Dónde</dt><dd>Soto Mayor 426<br />Nueva Imperial, Chile</dd></div>
-                <div><dt>Contacto</dt><dd><a href="tel:+56982984323">+56 9 8298 4323</a></dd></div>
-                <div><dt>Reserva</dt><dd>Servicio, horario y listo. Solo pedimos nombre y correo.</dd></div>
-              </dl>
-              <div className="shop-links">
-                <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">Escríbenos por WhatsApp ↗</a>
-                <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram ↗</a>
-              </div>
-            </aside>
-          </div>
-
-          {/* ── Equipo ─────────────────────────────────────────────────────── */}
-          {!!barbers?.length && (
-            <section className="home-section">
-              <div className="section-head">
-                <div>
-                  <p className="section-eyebrow">El equipo</p>
-                  <h2>Elige quién te atiende</h2>
-                </div>
-                <Link className="text-link" to="/barbers">Ver todos ↗</Link>
-              </div>
-              <div className="team-grid">
-                {barbers.map((barber) => (
-                  <Link to={`/barbers/${barber.id}`} className="team-card" key={barber.id}>
-                    {barber.user.avatarUrl ? (
-                      <img src={barber.user.avatarUrl} alt="" width="72" height="72" />
-                    ) : (
-                      <span className="team-initials" aria-hidden="true">{initials(barber.user.name)}</span>
-                    )}
-                    <div>
-                      <h3>{barber.user.name}</h3>
-                      {barber.instagram && (
-                        <span className="team-ig"><InstagramIcon size={13} /> @{barber.instagram}</span>
-                      )}
-                    </div>
-                    <p>{barber.bio || 'Revisa sus trabajos y encuentra tu hora.'}</p>
-                    <span className="go">Ver trabajos y reservar ↗</span>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* ── Sobre el estudio ───────────────────────────────────────────── */}
-          <section className="about home-section">
-            <div className="about-media">
-              <img src="/brand/galeria/barbero-trabajando.webp" alt="Barbero trabajando en el estudio" loading="lazy" width="817" height="872" />
-              <img src="/brand/galeria/maquina-anime.webp" alt="Máquina personalizada con diseño de anime" loading="lazy" width="817" height="872" />
-            </div>
-            <div>
-              <p className="section-eyebrow">El estudio</p>
-              <h2 className="mt-3">El detalle hace<br />la diferencia.</h2>
-              <p>
-                Luces hexagonales, pósters de anime en la pared y un equipo dedicado al corte, la barba y a encontrar tu
-                estilo. Reserva tu hora, ven al estudio y deja el resto en nuestras manos.
-              </p>
-              <a className="btn-secondary" href={MAPS_URL} target="_blank" rel="noreferrer">Cómo llegar ↗</a>
-            </div>
-          </section>
-        </div>
-
-        <section className="final-cta">
-          <div className="final-cta-inner">
-            <h2>Tu próxima hora<br />empieza aquí.</h2>
-            <a href="#servicios" className="btn-primary">Reservar hora ↗</a>
-          </div>
-        </section>
-      </main>
-
-      <footer className="dragon-footer">
-        <Link to="/" className="brand-mark">Dragon Studio</Link>
-        <nav aria-label="Pie de página">
-          <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">Instagram</a>
-          <a href={WHATSAPP_URL} target="_blank" rel="noreferrer">WhatsApp</a>
-          <Link to="/barbers">Barberos</Link>
-          <Link to="/login">Acceso del equipo</Link>
-        </nav>
-        <span>Soto Mayor 426 · Nueva Imperial, Chile</span>
-        <a
-          href="https://portafolioweb-inky.vercel.app/"
-          target="_blank"
-          rel="noreferrer"
-          className="footer-credit"
-          aria-label="Sitio web de Cosmo Software"
-        >
-          Desarrollado por <span>Cosmo Software</span> <span aria-hidden="true">→</span>
-        </a>
-      </footer>
-    </div>
-  );
+      <section className="turno-closing"><div><h2>Haz espacio<br />para tu próximo corte.</h2><p>Servicio, barbero y horario. Tu próxima visita empieza aquí.</p></div><Link className="btn-primary" to="/barbers">Encontrar mi turno<DashboardIcon name="arrow" /></Link></section>
+    </main>
+    <footer className="turno-public-footer"><Link to="/" aria-label={`${brand.name}, inicio`}><BrandMark /></Link><nav aria-label="Pie de página"><Link to="/barbers">Barberos</Link><Link to="/login">Iniciar sesión</Link>{brand.contact.instagramUrl && <a href={brand.contact.instagramUrl} target="_blank" rel="noreferrer">Instagram</a>}</nav><span>{brand.descriptor}</span></footer>
+  </div>;
 }

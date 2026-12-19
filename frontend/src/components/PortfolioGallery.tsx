@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { DashboardIcon } from './DashboardLayout';
 
 export interface GalleryItem {
   id: string;
@@ -9,29 +10,21 @@ export interface GalleryItem {
   barber?: { id: string; name: string };
 }
 
-/** Fotos del estudio usadas mientras no haya trabajos aprobados. */
-export const STUDIO_FALLBACK: GalleryItem[] = [
-  { id: 'f1', src: '/brand/galeria/low-fade.webp', alt: 'Low fade con flequillo texturizado', caption: 'Low fade' },
-  { id: 'f2', src: '/brand/galeria/fade-maquina.webp', alt: 'Barbero marcando un degradado con máquina', caption: 'En proceso' },
-  { id: 'f3', src: '/brand/galeria/taper-fade.webp', alt: 'Taper fade con textura arriba', caption: 'Taper fade' },
-  { id: 'f4', src: '/brand/galeria/maquina-anime.webp', alt: 'Máquina de cortar personalizada con diseño de anime', caption: 'La herramienta' },
-  { id: 'f5', src: '/brand/galeria/barbero-trabajando.webp', alt: 'Barbero trabajando en el estudio', caption: 'El estudio' },
-  { id: 'f6', src: '/brand/studio.webp', alt: 'Degradado terminado en Dragon Studio', caption: 'Fade terminado' },
-];
-
 interface Props {
   items: GalleryItem[];
   /** Muestra el nombre del barbero en cada foto (galería mixta). */
   showBarber?: boolean;
   /** Cantidad máxima a mostrar en la grilla. */
   max?: number;
+  /** Acceso directo al perfil para reservar con el autor del trabajo. */
+  bookingLinks?: boolean;
 }
 
 /**
  * Grilla tipo página de manga: viñetas de distinto tamaño, bordes gruesos.
  * Al hacer click abre un visor accesible (dialog nativo) con navegación por teclado.
  */
-export function PortfolioGallery({ items, showBarber = false, max }: Props) {
+export function PortfolioGallery({ items, showBarber = false, max, bookingLinks = false }: Props) {
   const visible = max ? items.slice(0, max) : items;
   const [index, setIndex] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -66,7 +59,7 @@ export function PortfolioGallery({ items, showBarber = false, max }: Props) {
     <>
       <ul className="manga-grid" role="list">
         {visible.map((item, i) => (
-          <li key={item.id} className="manga-cell">
+          <li key={item.id} className={`manga-cell${bookingLinks && item.barber ? ' has-booking' : ''}`}>
             <button type="button" className="manga-cell-btn" onClick={() => setIndex(i)} aria-label={`Ampliar: ${item.alt}`}>
               <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
               {(item.caption || (showBarber && item.barber)) && (
@@ -76,6 +69,7 @@ export function PortfolioGallery({ items, showBarber = false, max }: Props) {
                 </span>
               )}
             </button>
+            {bookingLinks && item.barber && <Link to={`/barbers/${item.barber.id}`} className="gallery-book-link">Reservar con {item.barber.name}<DashboardIcon name="arrow" /></Link>}
           </li>
         ))}
       </ul>

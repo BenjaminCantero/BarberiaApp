@@ -1,0 +1,1008 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-19T00:12:06.068157+00:00",
+  "title": "Design System: Turno",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Accent",
+        "tonalRamp": [
+          "oklch(15% 0.042 35)",
+          "oklch(27% 0.078 35)",
+          "oklch(39% 0.102 35)",
+          "oklch(51% 0.12 35)",
+          "oklch(63% 0.12 35)",
+          "oklch(75% 0.096 35)",
+          "oklch(87% 0.054 35)",
+          "oklch(95% 0.0216 35)"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Accent Hover",
+        "tonalRamp": [
+          "oklch(15% 0.042 35)",
+          "oklch(27% 0.078 35)",
+          "oklch(39% 0.102 35)",
+          "oklch(51% 0.12 35)",
+          "oklch(63% 0.12 35)",
+          "oklch(75% 0.096 35)",
+          "oklch(87% 0.054 35)",
+          "oklch(95% 0.0216 35)"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Accent Soft",
+        "tonalRamp": [
+          "oklch(15% 0.042 35)",
+          "oklch(27% 0.078 35)",
+          "oklch(39% 0.102 35)",
+          "oklch(51% 0.12 35)",
+          "oklch(63% 0.12 35)",
+          "oklch(75% 0.096 35)",
+          "oklch(87% 0.054 35)",
+          "oklch(95% 0.0216 35)"
+        ]
+      },
+      "page": {
+        "role": "neutral",
+        "displayName": "Page",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Surface 2",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Surface 3",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "line-2": {
+        "role": "neutral",
+        "displayName": "Line 2",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Faint",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "on-ink": {
+        "role": "neutral",
+        "displayName": "On Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "tonalRamp": [
+          "oklch(15% 0.042 20)",
+          "oklch(27% 0.078 20)",
+          "oklch(39% 0.102 20)",
+          "oklch(51% 0.12 20)",
+          "oklch(63% 0.12 20)",
+          "oklch(75% 0.096 20)",
+          "oklch(87% 0.054 20)",
+          "oklch(95% 0.0216 20)"
+        ]
+      },
+      "ink-green": {
+        "role": "neutral",
+        "displayName": "Ink Green",
+        "tonalRamp": [
+          "oklch(15% 0.042 155)",
+          "oklch(27% 0.078 155)",
+          "oklch(39% 0.102 155)",
+          "oklch(51% 0.12 155)",
+          "oklch(63% 0.12 155)",
+          "oklch(75% 0.096 155)",
+          "oklch(87% 0.054 155)",
+          "oklch(95% 0.0216 155)"
+        ]
+      },
+      "ink-blue": {
+        "role": "neutral",
+        "displayName": "Ink Blue",
+        "tonalRamp": [
+          "oklch(15% 0.042 250)",
+          "oklch(27% 0.078 250)",
+          "oklch(39% 0.102 250)",
+          "oklch(51% 0.12 250)",
+          "oklch(63% 0.12 250)",
+          "oklch(75% 0.096 250)",
+          "oklch(87% 0.054 250)",
+          "oklch(95% 0.0216 250)"
+        ]
+      },
+      "ink-amber": {
+        "role": "neutral",
+        "displayName": "Ink Amber",
+        "tonalRamp": [
+          "oklch(15% 0.042 80)",
+          "oklch(27% 0.078 80)",
+          "oklch(39% 0.102 80)",
+          "oklch(51% 0.12 80)",
+          "oklch(63% 0.12 80)",
+          "oklch(75% 0.096 80)",
+          "oklch(87% 0.054 80)",
+          "oklch(95% 0.0216 80)"
+        ]
+      },
+      "tint-green": {
+        "role": "neutral",
+        "displayName": "Tint Green",
+        "tonalRamp": [
+          "oklch(15% 0.042 155)",
+          "oklch(27% 0.078 155)",
+          "oklch(39% 0.102 155)",
+          "oklch(51% 0.12 155)",
+          "oklch(63% 0.12 155)",
+          "oklch(75% 0.096 155)",
+          "oklch(87% 0.054 155)",
+          "oklch(95% 0.0216 155)"
+        ]
+      },
+      "tint-blue": {
+        "role": "neutral",
+        "displayName": "Tint Blue",
+        "tonalRamp": [
+          "oklch(15% 0.042 250)",
+          "oklch(27% 0.078 250)",
+          "oklch(39% 0.102 250)",
+          "oklch(51% 0.12 250)",
+          "oklch(63% 0.12 250)",
+          "oklch(75% 0.096 250)",
+          "oklch(87% 0.054 250)",
+          "oklch(95% 0.0216 250)"
+        ]
+      },
+      "tint-amber": {
+        "role": "neutral",
+        "displayName": "Tint Amber",
+        "tonalRamp": [
+          "oklch(15% 0.042 80)",
+          "oklch(27% 0.078 80)",
+          "oklch(39% 0.102 80)",
+          "oklch(51% 0.12 80)",
+          "oklch(63% 0.12 80)",
+          "oklch(75% 0.096 80)",
+          "oklch(87% 0.054 80)",
+          "oklch(95% 0.0216 80)"
+        ]
+      },
+      "tint-red": {
+        "role": "neutral",
+        "displayName": "Tint Red",
+        "tonalRamp": [
+          "oklch(15% 0.042 20)",
+          "oklch(27% 0.078 20)",
+          "oklch(39% 0.102 20)",
+          "oklch(51% 0.12 20)",
+          "oklch(63% 0.12 20)",
+          "oklch(75% 0.096 20)",
+          "oklch(87% 0.054 20)",
+          "oklch(95% 0.0216 20)"
+        ]
+      },
+      "dark-page": {
+        "role": "neutral",
+        "displayName": "Dark Page",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Dark Surface",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-surface-2": {
+        "role": "neutral",
+        "displayName": "Dark Surface 2",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-surface-3": {
+        "role": "neutral",
+        "displayName": "Dark Surface 3",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Dark Line",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-line-2": {
+        "role": "neutral",
+        "displayName": "Dark Line 2",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Dark Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-muted": {
+        "role": "neutral",
+        "displayName": "Dark Muted",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-faint": {
+        "role": "neutral",
+        "displayName": "Dark Faint",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-on-ink": {
+        "role": "neutral",
+        "displayName": "Dark On Ink",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-rail": {
+        "role": "neutral",
+        "displayName": "Dark Rail",
+        "tonalRamp": [
+          "oklch(15% 0.0123 250)",
+          "oklch(27% 0.0228 250)",
+          "oklch(39% 0.0298 250)",
+          "oklch(51% 0.035 250)",
+          "oklch(63% 0.035 250)",
+          "oklch(75% 0.028 250)",
+          "oklch(87% 0.0158 250)",
+          "oklch(95% 0.0063 250)"
+        ]
+      },
+      "dark-accent": {
+        "role": "primary",
+        "displayName": "Dark Accent",
+        "tonalRamp": [
+          "oklch(15% 0.042 35)",
+          "oklch(27% 0.078 35)",
+          "oklch(39% 0.102 35)",
+          "oklch(51% 0.12 35)",
+          "oklch(63% 0.12 35)",
+          "oklch(75% 0.096 35)",
+          "oklch(87% 0.054 35)",
+          "oklch(95% 0.0216 35)"
+        ]
+      },
+      "dark-accent-hover": {
+        "role": "primary",
+        "displayName": "Dark Accent Hover",
+        "tonalRamp": [
+          "oklch(15% 0.042 35)",
+          "oklch(27% 0.078 35)",
+          "oklch(39% 0.102 35)",
+          "oklch(51% 0.12 35)",
+          "oklch(63% 0.12 35)",
+          "oklch(75% 0.096 35)",
+          "oklch(87% 0.054 35)",
+          "oklch(95% 0.0216 35)"
+        ]
+      },
+      "dark-accent-soft": {
+        "role": "primary",
+        "displayName": "Dark Accent Soft",
+        "tonalRamp": [
+          "oklch(15% 0.042 35)",
+          "oklch(27% 0.078 35)",
+          "oklch(39% 0.102 35)",
+          "oklch(51% 0.12 35)",
+          "oklch(63% 0.12 35)",
+          "oklch(75% 0.096 35)",
+          "oklch(87% 0.054 35)",
+          "oklch(95% 0.0216 35)"
+        ]
+      },
+      "dark-danger": {
+        "role": "neutral",
+        "displayName": "Dark Danger",
+        "tonalRamp": [
+          "oklch(15% 0.042 20)",
+          "oklch(27% 0.078 20)",
+          "oklch(39% 0.102 20)",
+          "oklch(51% 0.12 20)",
+          "oklch(63% 0.12 20)",
+          "oklch(75% 0.096 20)",
+          "oklch(87% 0.054 20)",
+          "oklch(95% 0.0216 20)"
+        ]
+      },
+      "dark-ink-green": {
+        "role": "neutral",
+        "displayName": "Dark Ink Green",
+        "tonalRamp": [
+          "oklch(15% 0.042 155)",
+          "oklch(27% 0.078 155)",
+          "oklch(39% 0.102 155)",
+          "oklch(51% 0.12 155)",
+          "oklch(63% 0.12 155)",
+          "oklch(75% 0.096 155)",
+          "oklch(87% 0.054 155)",
+          "oklch(95% 0.0216 155)"
+        ]
+      },
+      "dark-ink-blue": {
+        "role": "neutral",
+        "displayName": "Dark Ink Blue",
+        "tonalRamp": [
+          "oklch(15% 0.042 250)",
+          "oklch(27% 0.078 250)",
+          "oklch(39% 0.102 250)",
+          "oklch(51% 0.12 250)",
+          "oklch(63% 0.12 250)",
+          "oklch(75% 0.096 250)",
+          "oklch(87% 0.054 250)",
+          "oklch(95% 0.0216 250)"
+        ]
+      },
+      "dark-ink-amber": {
+        "role": "neutral",
+        "displayName": "Dark Ink Amber",
+        "tonalRamp": [
+          "oklch(15% 0.042 80)",
+          "oklch(27% 0.078 80)",
+          "oklch(39% 0.102 80)",
+          "oklch(51% 0.12 80)",
+          "oklch(63% 0.12 80)",
+          "oklch(75% 0.096 80)",
+          "oklch(87% 0.054 80)",
+          "oklch(95% 0.0216 80)"
+        ]
+      },
+      "dark-tint-green": {
+        "role": "neutral",
+        "displayName": "Dark Tint Green",
+        "tonalRamp": [
+          "oklch(15% 0.042 155)",
+          "oklch(27% 0.078 155)",
+          "oklch(39% 0.102 155)",
+          "oklch(51% 0.12 155)",
+          "oklch(63% 0.12 155)",
+          "oklch(75% 0.096 155)",
+          "oklch(87% 0.054 155)",
+          "oklch(95% 0.0216 155)"
+        ]
+      },
+      "dark-tint-blue": {
+        "role": "neutral",
+        "displayName": "Dark Tint Blue",
+        "tonalRamp": [
+          "oklch(15% 0.042 250)",
+          "oklch(27% 0.078 250)",
+          "oklch(39% 0.102 250)",
+          "oklch(51% 0.12 250)",
+          "oklch(63% 0.12 250)",
+          "oklch(75% 0.096 250)",
+          "oklch(87% 0.054 250)",
+          "oklch(95% 0.0216 250)"
+        ]
+      },
+      "dark-tint-amber": {
+        "role": "neutral",
+        "displayName": "Dark Tint Amber",
+        "tonalRamp": [
+          "oklch(15% 0.042 80)",
+          "oklch(27% 0.078 80)",
+          "oklch(39% 0.102 80)",
+          "oklch(51% 0.12 80)",
+          "oklch(63% 0.12 80)",
+          "oklch(75% 0.096 80)",
+          "oklch(87% 0.054 80)",
+          "oklch(95% 0.0216 80)"
+        ]
+      },
+      "dark-tint-red": {
+        "role": "neutral",
+        "displayName": "Dark Tint Red",
+        "tonalRamp": [
+          "oklch(15% 0.042 20)",
+          "oklch(27% 0.078 20)",
+          "oklch(39% 0.102 20)",
+          "oklch(51% 0.12 20)",
+          "oklch(63% 0.12 20)",
+          "oklch(75% 0.096 20)",
+          "oklch(87% 0.054 20)",
+          "oklch(95% 0.0216 20)"
+        ]
+      },
+      "navy-detail": {
+        "role": "neutral",
+        "displayName": "Navy Detail",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(27% 0.02 250)",
+          "oklch(39% 0.03 250)",
+          "oklch(51% 0.04 250)",
+          "oklch(63% 0.04 250)",
+          "oklch(75% 0.03 250)",
+          "oklch(87% 0.02 250)",
+          "oklch(95% 0.008 250)"
+        ]
+      },
+      "navy-line": {
+        "role": "neutral",
+        "displayName": "Navy Line",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(27% 0.02 250)",
+          "oklch(39% 0.03 250)",
+          "oklch(51% 0.04 250)",
+          "oklch(63% 0.04 250)",
+          "oklch(75% 0.03 250)",
+          "oklch(87% 0.02 250)",
+          "oklch(95% 0.008 250)"
+        ]
+      },
+      "navy-control-line": {
+        "role": "neutral",
+        "displayName": "Navy Control Line",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(27% 0.02 250)",
+          "oklch(39% 0.03 250)",
+          "oklch(51% 0.04 250)",
+          "oklch(63% 0.04 250)",
+          "oklch(75% 0.03 250)",
+          "oklch(87% 0.02 250)",
+          "oklch(95% 0.008 250)"
+        ]
+      },
+      "navy-soft": {
+        "role": "neutral",
+        "displayName": "Navy Soft",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(27% 0.02 250)",
+          "oklch(39% 0.03 250)",
+          "oklch(51% 0.04 250)",
+          "oklch(63% 0.04 250)",
+          "oklch(75% 0.03 250)",
+          "oklch(87% 0.02 250)",
+          "oklch(95% 0.008 250)"
+        ]
+      },
+      "meter-1": {
+        "role": "neutral",
+        "displayName": "Meter 1",
+        "tonalRamp": [
+          "oklch(15% 0.01 155)",
+          "oklch(27% 0.02 155)",
+          "oklch(39% 0.03 155)",
+          "oklch(51% 0.04 155)",
+          "oklch(63% 0.04 155)",
+          "oklch(75% 0.03 155)",
+          "oklch(87% 0.02 155)",
+          "oklch(95% 0.008 155)"
+        ]
+      },
+      "meter-2": {
+        "role": "neutral",
+        "displayName": "Meter 2",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(27% 0.02 250)",
+          "oklch(39% 0.03 250)",
+          "oklch(51% 0.04 250)",
+          "oklch(63% 0.04 250)",
+          "oklch(75% 0.03 250)",
+          "oklch(87% 0.02 250)",
+          "oklch(95% 0.008 250)"
+        ]
+      },
+      "meter-3": {
+        "role": "neutral",
+        "displayName": "Meter 3",
+        "tonalRamp": [
+          "oklch(15% 0.01 80)",
+          "oklch(27% 0.02 80)",
+          "oklch(39% 0.03 80)",
+          "oklch(51% 0.04 80)",
+          "oklch(63% 0.04 80)",
+          "oklch(75% 0.03 80)",
+          "oklch(87% 0.02 80)",
+          "oklch(95% 0.008 80)"
+        ]
+      },
+      "meter-4": {
+        "role": "neutral",
+        "displayName": "Meter 4",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(27% 0.02 250)",
+          "oklch(39% 0.03 250)",
+          "oklch(51% 0.04 250)",
+          "oklch(63% 0.04 250)",
+          "oklch(75% 0.03 250)",
+          "oklch(87% 0.02 250)",
+          "oklch(95% 0.008 250)"
+        ]
+      },
+      "dark-meter-1": {
+        "role": "neutral",
+        "displayName": "Dark Meter 1",
+        "tonalRamp": [
+          "oklch(15% 0.01 155)",
+          "oklch(27% 0.02 155)",
+          "oklch(39% 0.03 155)",
+          "oklch(51% 0.04 155)",
+          "oklch(63% 0.04 155)",
+          "oklch(75% 0.03 155)",
+          "oklch(87% 0.02 155)",
+          "oklch(95% 0.008 155)"
+        ]
+      },
+      "dark-meter-2": {
+        "role": "neutral",
+        "displayName": "Dark Meter 2",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(27% 0.02 250)",
+          "oklch(39% 0.03 250)",
+          "oklch(51% 0.04 250)",
+          "oklch(63% 0.04 250)",
+          "oklch(75% 0.03 250)",
+          "oklch(87% 0.02 250)",
+          "oklch(95% 0.008 250)"
+        ]
+      },
+      "dark-meter-3": {
+        "role": "neutral",
+        "displayName": "Dark Meter 3",
+        "tonalRamp": [
+          "oklch(15% 0.01 80)",
+          "oklch(27% 0.02 80)",
+          "oklch(39% 0.03 80)",
+          "oklch(51% 0.04 80)",
+          "oklch(63% 0.04 80)",
+          "oklch(75% 0.03 80)",
+          "oklch(87% 0.02 80)",
+          "oklch(95% 0.008 80)"
+        ]
+      },
+      "dark-meter-4": {
+        "role": "neutral",
+        "displayName": "Dark Meter 4",
+        "tonalRamp": [
+          "oklch(15% 0.01 250)",
+          "oklch(27% 0.02 250)",
+          "oklch(39% 0.03 250)",
+          "oklch(51% 0.04 250)",
+          "oklch(63% 0.04 250)",
+          "oklch(75% 0.03 250)",
+          "oklch(87% 0.02 250)",
+          "oklch(95% 0.008 250)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Public homepage hero."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Workspace greeting and primary page title."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Workspace section title."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Operational body copy."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Sentence-case interface labels."
+      },
+      "date": {
+        "displayName": "Date",
+        "purpose": "Appointment day numeral; tabular figures."
+      },
+      "pass-date": {
+        "displayName": "Pass Date",
+        "purpose": "Next-appointment day; 68px desktop, 56px mobile."
+      },
+      "pass-time": {
+        "displayName": "Pass Time",
+        "purpose": "Next-appointment start time; 46px desktop, 38px mobile."
+      }
+    },
+    "shadows": [
+      {
+        "name": "filter-selected",
+        "value": "0 2px 5px var(--shadow)",
+        "purpose": "Selected segmented filter."
+      },
+      {
+        "name": "auth-ambient",
+        "value": "0 18px 60px var(--shadow)",
+        "purpose": "Contained authentication card."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control",
+        "value": "background .2s, border-color .2s, color .2s",
+        "purpose": "Button state feedback."
+      },
+      {
+        "name": "border",
+        "value": "border-color .15s",
+        "purpose": "Inputs and team cards."
+      },
+      {
+        "name": "theme",
+        "value": "background-color .25s, border-color .25s, color .25s",
+        "purpose": "Theme switching; respect reduced motion."
+      },
+      {
+        "name": "loading",
+        "value": "workspace-pulse 1.4s ease-in-out infinite",
+        "purpose": "Loading placeholders; disabled under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "workspace-wide",
+        "value": "1650px"
+      },
+      {
+        "name": "workspace-compact",
+        "value": "1250px"
+      },
+      {
+        "name": "workspace-stack",
+        "value": "1080px"
+      },
+      {
+        "name": "public-compact",
+        "value": "1050px"
+      },
+      {
+        "name": "workspace-mobile",
+        "value": "780px"
+      },
+      {
+        "name": "public-mobile",
+        "value": "700px"
+      },
+      {
+        "name": "workspace-narrow",
+        "value": "380px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Priority booking or save action.",
+      "html": "<button class=\"ds-primary\">Reservar mi hora</button>",
+      "css": ".ds-primary{font-family:var(--body, 'DM Sans', sans-serif);font-size:13px;min-height:46px;padding:12px 22px;border:1px solid var(--accent,#c94b32);border-radius:8px;background:var(--accent,#c94b32);color:var(--on-ink,#fff);font-weight:650;cursor:pointer;transition:background .2s,border-color .2s,color .2s}.ds-primary:hover{background:var(--accent-hover,#b13c27);border-color:var(--accent-hover,#b13c27)}.ds-primary:focus-visible{outline:3px solid var(--accent,#c94b32);outline-offset:3px;}.ds-primary:disabled{opacity:.45;pointer-events:none}"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Supporting navigation or cancellation.",
+      "html": "<button class=\"ds-secondary\">Ver barberos</button>",
+      "css": ".ds-secondary{font-family:var(--body, 'DM Sans', sans-serif);font-size:13px;min-height:44px;padding:12px 22px;border:1px solid var(--line-2,#c4cfdd);border-radius:8px;background:transparent;color:var(--ink,#173553);font-weight:600;cursor:pointer;transition:background .2s,border-color .2s}.ds-secondary:hover{background:var(--surface-2,#edf2f8);border-color:var(--muted,#596a7e)}.ds-secondary:focus-visible{outline:3px solid var(--accent,#c94b32);outline-offset:3px;}"
+    },
+    {
+      "name": "Labeled field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Theme-aware field with native control behavior.",
+      "html": "<label class=\"ds-label\" for=\"ds-name\">Nombre completo</label><input class=\"ds-input\" id=\"ds-name\" placeholder=\"Tu nombre\" />",
+      "css": ".ds-label{font-family:var(--body, 'DM Sans', sans-serif);font-size:13px;display:block;margin-bottom:6px;font-weight:600;color:var(--muted,#596a7e)}.ds-input{font-family:var(--body, 'DM Sans', sans-serif);font-size:13px;min-height:48px;padding:12px 16px;border:1px solid var(--line-2,#c4cfdd);border-radius:8px;background:var(--input-bg,#fff);color:var(--ink,#173553);transition:border-color .15s}.ds-input::placeholder{color:var(--muted,#596a7e);opacity:1}.ds-input:hover{border-color:var(--muted,#596a7e)}.ds-input:focus{border-color:var(--accent,#c94b32);outline:2px solid var(--accent,#c94b32);outline-offset:1px}"
+    },
+    {
+      "name": "Role navigation",
+      "kind": "nav",
+      "description": "Navy rail with white active item.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Mi espacio\"><a href=\"#\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M7 3v4m10-4v4M3 11h18\"/></svg>Mi agenda</a><a href=\"#\">Mis trabajos</a></nav>",
+      "css": ".ds-nav{font-family:var(--body, 'DM Sans', sans-serif);font-size:13px;display:grid;gap:6px;padding:18px;background:var(--rail,#173553);border-radius:9px}.ds-nav a{display:flex;align-items:center;gap:13px;min-height:48px;padding:0 14px;border-radius:9px;color:#ccdaea;text-decoration:none;font-weight:500;transition:background .15s,color .15s}.ds-nav a:hover{background:rgb(255 255 255 / .09);color:#fff}.ds-nav a[aria-current]{background:#fff;color:#173553;font-weight:650}.ds-nav a[aria-current]:hover{background:#f2f5fa;color:#173553}.ds-nav a:focus-visible{outline:3px solid var(--accent,#c94b32);outline-offset:3px;}"
+    },
+    {
+      "name": "Status chip",
+      "kind": "chip",
+      "description": "Informational completion state with visible wording.",
+      "html": "<span class=\"ds-status\">Completada</span>",
+      "css": ".ds-status{font-family:var(--body, 'DM Sans', sans-serif);font-size:13px;display:inline-flex;align-items:center;min-height:27px;padding:5px 10px;border-radius:999px;background:var(--tint-green,#eaf5ee);color:var(--ink-green,#236746);font-size:10px;line-height:1.4;font-weight:650}"
+    },
+    {
+      "name": "Visit filters",
+      "kind": "custom",
+      "description": "Pressed state selects an appointment subset.",
+      "html": "<div class=\"ds-filters\" role=\"group\" aria-label=\"Filtrar visitas\"><button aria-pressed=\"true\">Todas</button><button aria-pressed=\"false\">Próximas</button><button aria-pressed=\"false\">Anteriores</button></div>",
+      "css": ".ds-filters{font-family:var(--body, 'DM Sans', sans-serif);font-size:13px;display:flex;gap:4px;padding:4px;overflow-x:auto;border-radius:9px;background:var(--surface-3,#e0e7f0)}.ds-filters button{font:inherit;flex:1 0 auto;min-height:40px;padding:9px 14px;border:0;border-radius:6px;background:transparent;color:var(--muted,#596a7e);font-size:12px;font-weight:550;cursor:pointer}.ds-filters button:hover{background:var(--surface-2,#edf2f8);color:var(--ink,#173553)}.ds-filters button[aria-pressed=\"true\"]{background:var(--surface,#fff);color:var(--ink,#173553);box-shadow:0 2px 5px var(--shadow,rgb(23 53 83 / .1))}.ds-filters button:focus-visible{outline:3px solid var(--accent,#c94b32);outline-offset:3px;}@media(max-width:780px){.ds-filters button{min-height:44px;flex-grow:0}}"
+    },
+    {
+      "name": "Appointment pass",
+      "kind": "card",
+      "description": "Next appointment: navy pass, accent day and large time.",
+      "html": "<article class=\"ds-pass\"><header>Tu próximo turno</header><h3>Corte de cabello</h3><div class=\"ds-pass-body\"><time class=\"ds-pass-date\" datetime=\"2026-12-21\"><span>lun</span><strong>21</strong><span>diciembre</span></time><div><p class=\"ds-pass-time\">12:00<small>hasta las 12:30</small></p><p>Barbero: Mateo Rojas</p><p>30 min · $15.000</p></div></div><footer><button>Reprogramar</button></footer></article>",
+      "css": ".ds-pass{font-family:var(--body,'DM Sans',sans-serif);padding:28px 32px 26px;border-radius:16px;background:var(--rail,#173553);color:#fff}.ds-pass header{padding-bottom:22px;border-bottom:1px dashed #69839c;color:#ccdaea;font-size:14px}.ds-pass h3{font-size:28px;font-weight:550;line-height:1.2;margin:26px 0}.ds-pass-body{display:flex;align-items:center;gap:28px}.ds-pass-date{display:flex;flex-direction:column;justify-content:center;flex:0 0 118px;min-height:167px;border-radius:9px;background:var(--accent,#c94b32);color:var(--on-ink,#fff);text-align:center;font-size:12px}.ds-pass-date strong{font-size:68px;font-weight:550;line-height:1.1;font-variant-numeric:tabular-nums}.ds-pass-body p{font-size:13px;color:#ccdaea}.ds-pass-body .ds-pass-time{margin:0 0 16px;color:#fff;font-size:46px;line-height:1;font-weight:500;letter-spacing:-.035em;font-variant-numeric:tabular-nums}.ds-pass-time small{display:block;margin-top:7px;font-size:12px;font-weight:400;letter-spacing:0;color:#ccdaea}.ds-pass footer{margin-top:26px;padding-top:22px;border-top:1px dashed #69839c}.ds-pass button{font-family:var(--body,'DM Sans',sans-serif);min-height:40px;padding:10px 14px;border:1px solid #fff;border-radius:7px;background:#fff;color:#173553;font-size:12px;font-weight:600;cursor:pointer}.ds-pass button:hover{background:#edf2f8}.ds-pass button:focus-visible{outline:3px solid var(--accent,#c94b32);outline-offset:3px;}@media(max-width:780px){.ds-pass{padding:24px}.ds-pass h3{font-size:25px}.ds-pass-body{gap:20px}.ds-pass-date{flex-basis:92px;min-height:150px}.ds-pass-date strong{font-size:56px}.ds-pass-body .ds-pass-time{font-size:38px}}",
+      "refersTo": "appointment-pass"
+    },
+    {
+      "name": "Service picker",
+      "kind": "input",
+      "description": "Native real-service choice on the navy public hero.",
+      "html": "<fieldset class=\"ds-picker\"><legend>¿Qué te hacemos?</legend><label><input type=\"radio\" name=\"ds-service\" checked/><span><strong>Corte de cabello</strong><small>30 minutos</small></span><b>$15.000</b></label><label><input type=\"radio\" name=\"ds-service\"/><span><strong>Corte + barba</strong><small>45 minutos</small></span><b>$20.000</b></label></fieldset>",
+      "css": ".ds-picker{font-family:var(--body,'DM Sans',sans-serif);padding:24px;border:0;background:#173553;color:#fff;max-width:480px}.ds-picker legend{float:left;width:100%;margin-bottom:12px;font-size:14px;font-weight:500}.ds-picker label{clear:both;display:flex;align-items:center;gap:14px;min-height:65px;border-bottom:1px solid #4b6681;cursor:pointer}.ds-picker input{width:17px;height:17px;accent-color:#ee8e75;flex:none}.ds-picker label>span{flex:1;min-width:0}.ds-picker strong{display:block;font-size:14px;font-weight:550}.ds-picker small{display:block;color:#ccdaea;font-size:11px;margin-top:3px}.ds-picker b{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}.ds-picker label:has(input:checked) strong{color:#ffb4a0}.ds-picker input:focus-visible{outline:3px solid var(--accent,#c94b32);outline-offset:3px;}@media(max-width:700px){.ds-picker label{min-height:62px}.ds-picker b{font-size:15px}}"
+    },
+    {
+      "name": "Timeline and history",
+      "kind": "custom",
+      "description": "Time-led active appointments with native readable history.",
+      "html": "<section class=\"ds-day\"><div class=\"ds-entry\"><time>12:00<small>12:30</small></time><div><strong>Corte de cabello</strong><p>Cliente: Nicolás Muñoz</p></div></div><details class=\"ds-history\"><summary>Visitas finalizadas <span>1</span></summary><div class=\"ds-entry\"><time>09:00<small>09:30</small></time><div><strong>Corte + barba</strong><p>Completada</p></div></div></details></section>",
+      "css": ".ds-day{font-family:var(--body,'DM Sans',sans-serif);color:var(--ink,#173553)}.ds-entry{display:grid;grid-template-columns:84px minmax(0,1fr);gap:24px;padding-bottom:22px}.ds-entry time{position:relative;padding-top:22px;text-align:right;font-size:22px;font-weight:550;font-variant-numeric:tabular-nums}.ds-entry time:after{content:\"\";position:absolute;right:-13px;top:0;bottom:0;width:1px;background:var(--line-2,#c4cfdd)}.ds-entry small{display:block;font-size:11px;color:var(--muted,#596a7e);margin-top:6px}.ds-entry>div{padding:22px 24px;background:var(--surface,#fff);border:1px solid var(--line,#dee5ee);border-radius:12px}.ds-entry p{color:var(--muted,#596a7e);font-size:13px}.ds-history{margin-top:28px;border-top:1px solid var(--line-2,#c4cfdd)}.ds-history summary{display:flex;align-items:center;gap:14px;cursor:pointer;padding:20px 0;min-height:52px;font-size:14px;font-weight:600;list-style:none}.ds-history summary:before{content:\"\";width:8px;height:8px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(-45deg)}.ds-history[open] summary:before{transform:rotate(45deg)}.ds-history summary span{padding:2px 8px;border-radius:6px;background:var(--surface-3,#e0e7f0);font-size:11px}.ds-history summary:focus-visible{outline:3px solid var(--accent,#c94b32);outline-offset:3px;}@media(max-width:780px){.ds-entry{grid-template-columns:52px minmax(0,1fr);gap:18px}.ds-entry time{font-size:18px}.ds-entry time:after{right:-10px}.ds-entry>div{padding:20px 16px}}"
+    },
+    {
+      "name": "Studio desk",
+      "kind": "custom",
+      "description": "Actionable task counts above financial summaries.",
+      "html": "<section class=\"ds-desk\"><h2>Tu mesa de trabajo</h2><div><button><strong>2</strong><span>Citas por confirmar<small>Revisar agenda</small></span></button><button><strong>3</strong><span>Trabajos por revisar<small>Abrir galería</small></span></button></div></section>",
+      "css": ".ds-desk{font-family:var(--body,'DM Sans',sans-serif);color:var(--ink,#173553)}.ds-desk h2{font-size:18px;font-weight:600;margin:0 0 15px}.ds-desk>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-block:1px solid var(--line-2,#c4cfdd)}.ds-desk button{font-family:var(--body,'DM Sans',sans-serif);display:flex;align-items:center;gap:20px;min-height:98px;padding:20px 26px 20px 0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer}.ds-desk button+button{padding-left:30px;border-left:1px solid var(--line-2,#c4cfdd)}.ds-desk button>strong{font-size:42px;line-height:1;font-weight:450;letter-spacing:-.03em;color:var(--accent,#c94b32)}.ds-desk button>span{font-size:14px;font-weight:550}.ds-desk small{display:block;margin-top:5px;color:var(--muted,#596a7e);font-size:11px;font-weight:400}.ds-desk button:hover small{color:var(--accent,#c94b32);text-decoration:underline}.ds-desk button:focus-visible{outline:3px solid var(--accent,#c94b32);outline-offset:3px;}@media(max-width:780px){.ds-desk>div{grid-template-columns:1fr}.ds-desk button{min-height:88px;padding:18px 0}.ds-desk button+button{padding-left:0;border-left:0;border-top:1px solid var(--line,#dee5ee)}.ds-desk button>strong{font-size:36px}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Club de barrio contemporáneo",
+    "overview": "Turno is a replaceable example identity for a barber booking template. Deep navy gives the interface structure, coral identifies priority actions, and cool neutral surfaces keep appointments and business data readable. The same visual world covers the public homepage and catalog, authentication, account, and all three role dashboards.\n\nDM Sans, standard controls and restrained borders make the system familiar. Its signature pairs a navy appointment pass, accent date block and large time; the daily agenda uses a time column and the admin workspace puts actionable counts before financial summaries. The public tools photograph expresses the craft without claiming to depict a real shop.",
+    "keyCharacteristics": [
+      "Navy structure and coral priority actions in both themes.",
+      "One sans-serif family with clear size and weight hierarchy.",
+      "Flat operational surfaces, soft corners, prominent appointment passes and timelines.",
+      "Responsive role navigation and complete loading, error and empty states."
+    ],
+    "rules": [
+      {
+        "name": "The Shared Palette Rule",
+        "body": "Public and operational surfaces share the semantic palette from turno-public.css. Navy passes scope readable white text, pale details and stronger borders locally; their date tile still uses the theme-aware accent/on-ink pair.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readable History Rule",
+        "body": "Past appointments keep full opacity and readable text; status labels communicate completion.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single Family Rule",
+        "body": "Use DM Sans for headings, prices, dates and interface text. The legacy serif variable resolves to DM Sans.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "**Do** use semantic CSS variables so both themes remain coherent.",
+      "**Do** preserve the prominent date, tabular times and CLP amounts.",
+      "**Do** retain booking context in service and return-visit links, and keep completed history accessible.",
+      "**Do** retain visible focus, text status labels and reduced-motion behavior.",
+      "**Do** use configured brand/contact data and approved portfolio work.",
+      "**Do** check role shells at 1440px and 390px, including horizontal navigation and local table scrolling."
+    ],
+    "donts": [
+      "**Don't** reintroduce the former business identity, dragon artwork, manga ornament or serif display styling.",
+      "**Don't** add decorative eyebrows or automatic entrance animation.",
+      "**Don't** dim completed appointments or rely on status color alone.",
+      "**Don't** present the generated tools still life as a real shop photograph or invent services, contacts or metrics."
+    ]
+  }
+}

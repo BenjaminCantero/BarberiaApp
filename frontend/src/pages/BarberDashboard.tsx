@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { AppNavbar } from '../components/AppNavbar';
+import { DashboardError, DashboardHeader, DashboardIcon, DashboardLayout, DashboardLoading, type DashboardNavItem } from '../components/DashboardLayout';
 import { useAuthStore } from '../store/auth.store';
 import { useMyBarber, useBarberSchedule } from '../hooks/useBarbers';
 import { useMyAppointments } from '../hooks/useAppointments';
@@ -11,14 +11,24 @@ import { PortfolioManager } from '../components/PortfolioManager';
 import { BarberProfileForm } from '../components/BarberProfileForm';
 import { formatPrice } from '../lib/format';
 
+type Tab = 'agenda' | 'portfolio' | 'profile' | 'schedule' | 'services' | 'certificates';
+const NAV: DashboardNavItem[] = [
+  { id: 'agenda', label: 'Mi agenda', icon: 'calendar' },
+  { id: 'portfolio', label: 'Mis trabajos', icon: 'gallery' },
+  { id: 'profile', label: 'Perfil público', icon: 'profile' },
+  { id: 'schedule', label: 'Horarios y bloqueos', icon: 'clock' },
+  { id: 'services', label: 'Mis servicios', icon: 'services' },
+  { id: 'certificates', label: 'Diplomas', icon: 'certificate' },
+];
+
 export function BarberDashboard() {
   const { user } = useAuthStore();
 
-  const { data: myBarber, isLoading: loadingBarber } = useMyBarber();
+  const { data: myBarber, isLoading: loadingBarber, isError: barberError, refetch: refetchBarber } = useMyBarber();
   const { data: schedule, isLoading: loadingSchedule } = useBarberSchedule(myBarber?.id ?? '');
   // Pendientes por confirmar (de hoy en adelante, cualquier día).
   const { data: pending } = useMyAppointments({ status: 'PENDING' });
-  const [activeTab, setActiveTab] = useState<'agenda' | 'portfolio' | 'profile' | 'schedule' | 'services' | 'certificates'>('agenda');
+  const [activeTab, setActiveTab] = useState<Tab>('agenda');
 
   // Certificados
   const { data: certificates, isLoading: loadingCerts } = useCertificates(myBarber?.id ?? '');
@@ -33,40 +43,15 @@ export function BarberDashboard() {
   const pendingCount = pending?.filter((a) => new Date(a.endAt) > new Date()).length ?? 0;
 
   return (
-    <div className="app-shell">
-      <AppNavbar />
-
-      <main className="mx-auto max-w-4xl px-4 py-10">
-        <div className="dash-hero mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="section-eyebrow text-brand-300">Panel barbero</p>
-            <h1 className="mt-2 text-3xl font-black">Bienvenido, {user?.name?.split(' ')[0]}</h1>
-          </div>
-          {pendingCount > 0 && (
-            <span className="rounded-full bg-yellow-400 px-4 py-1.5 text-sm font-black text-yellow-900">
-              {pendingCount} pendiente{pendingCount > 1 ? 's' : ''}
-            </span>
-          )}
-        </div>
-
-        {/* Tabs */}
-        <div className="tabs mb-6" role="tablist">
-          {(['agenda', 'portfolio', 'profile', 'schedule', 'services', 'certificates'] as const).map((tab) => (
-            <button
-              key={tab}
-              role="tab"
-              aria-selected={activeTab === tab}
-              onClick={() => setActiveTab(tab)}
-              className={activeTab === tab ? 'is-active' : ''}
-            >
-              {{ agenda: 'Agenda', portfolio: 'Mis trabajos', profile: 'Perfil', schedule: 'Horario', services: 'Servicios', certificates: 'Diplomas' }[tab]}
-            </button>
-          ))}
-        </div>
+    <DashboardLayout role="Barbero" dashboardPath="/dashboard/barber" items={NAV.map((item) => item.id === 'agenda' ? { ...item, badge: pendingCount } : item)} activeId={activeTab} onNavigate={(id) => setActiveTab(id as Tab)}>
+        <DashboardHeader title={activeTab === 'agenda' ? `Hola, ${user?.name?.split(' ')[0] ?? 'qué gusto verte'}` : NAV.find((item) => item.id === activeTab)!.label}
+          description={activeTab === 'agenda' ? 'Tu agenda y tu trabajo, en un mismo lugar.' : 'Cada detalle cuenta. Mantén tu estudio al día.'}
+          action={myBarber && <a className="btn-secondary" href={`/barbers/${myBarber.id}`}>Ver mi perfil público<DashboardIcon name="arrow" /></a>} />
+        {barberError && <DashboardError message="No pudimos obtener los datos de tu perfil de barbero." retry={() => { void refetchBarber(); }} />}
 
         {/* AGENDA */}
         {activeTab === 'agenda' && myBarber && <BarberAgenda barberId={myBarber.id} schedule={schedule} />}
-        {activeTab === 'agenda' && loadingBarber && <div className="panel h-28 animate-pulse" />}
+        {activeTab === 'agenda' && loadingBarber && <DashboardLoading />}
 
         {/* HORARIO */}
         {activeTab === 'schedule' && myBarber && (
@@ -219,7 +204,7 @@ export function BarberDashboard() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <span className="text-3xl">📄</span>
+                          <DashboardIcon name="certificate" />
                         )}
                       </div>
 
@@ -260,7 +245,6 @@ export function BarberDashboard() {
           </div>
         )}
 
-      </main>
-    </div>
+    </DashboardLayout>
   );
 }
