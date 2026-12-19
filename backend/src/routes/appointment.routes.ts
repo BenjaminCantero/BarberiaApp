@@ -54,13 +54,19 @@ router.use(authenticate);
  *                 example: "2026-06-20T10:00:00.000Z"
  *               notes:
  *                 type: string
+ *               useLoyaltyRewardId:
+ *                 type: string
+ *                 format: uuid
+ *                 description: ID de una recompensa de fidelidad disponible para canjear el corte gratis (opcional, solo clientes)
  *     responses:
  *       201:
  *         description: Cita creada con estado PENDING
  *       400:
  *         description: Horario fuera de turno o datos inválidos
+ *       404:
+ *         description: Recompensa no encontrada
  *       409:
- *         description: Slot ya ocupado
+ *         description: Slot ya ocupado o recompensa ya usada
  */
 router.post(
   '/',

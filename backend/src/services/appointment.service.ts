@@ -18,6 +18,8 @@ export const APPOINTMENT_SELECT = {
   guestName: true,
   guestEmail: true,
   guestPhone: true,
+  pricePaid: true,
+  loyaltyRewardId: true,
   client: { select: { id: true, name: true, email: true, phone: true } },
   barber: {
     select: {
@@ -31,7 +33,10 @@ export const APPOINTMENT_SELECT = {
 
 export async function createAppointment(clientId: string | null, data: CreateAppointmentInput, guest?: { name: string; email: string; phone?: string }) {
   if (!clientId && !guest) throw new AppError(400, 'Nombre y correo son obligatorios');
-  const { barberId, serviceId, startAt: startAtStr, notes } = data;
+  const { barberId, serviceId, startAt: startAtStr, notes, useLoyaltyRewardId } = data;
+  if (useLoyaltyRewardId && !clientId) {
+    throw new AppError(400, 'Las reservas de invitado no pueden usar recompensas');
+  }
 
   // Verificar barbero activo
   const barber = await prisma.barber.findUnique({ where: { id: barberId, isActive: true } });
@@ -63,11 +68,18 @@ export async function createAppointment(clientId: string | null, data: CreateApp
         await assertSlotFree(tx, barberId, startAt, endAt);
         await assertClientFree(tx, { clientId, guestEmail: guest?.email }, startAt, endAt);
 
+        // Corte gratis: reserva la recompensa en la misma transacción que crea la cita.
+        if (useLoyaltyRewardId) {
+          await loyalty.reserveReward(tx, clientId!, useLoyaltyRewardId, barberService.service);
+        }
+
         return tx.appointment.create({
           // Las reservas se confirman automáticamente: el slot ya se validó arriba.
           data: { clientId, barberId, serviceId, startAt, endAt, notes, status: 'CONFIRMED',
             // Precio cobrado en esta cita (snapshot): los reportes suman este valor.
-            pricePaid: barberService.service.price,
+            // Con recompensa el corte es gratis (0).
+            pricePaid: useLoyaltyRewardId ? 0 : barberService.service.price,
+            loyaltyRewardId: useLoyaltyRewardId,
             guestName: guest?.name, guestEmail: guest?.email, guestPhone: guest?.phone },
           select: APPOINTMENT_SELECT,
         });
@@ -229,7 +241,7 @@ export async function updateAppointmentStatus(
     where: { id },
     select: {
       id: true, clientId: true, barberId: true, status: true, startAt: true, endAt: true,
-      pricePaid: true, service: { select: { countsForLoyalty: true } },
+      pricePaid: true, loyaltyRewardId: true, service: { select: { countsForLoyalty: true } },
     },
   });
   if (!appointment) throw new AppError(404, 'Cita no encontrada');
@@ -275,7 +287,7 @@ export async function updateAppointmentStatus(
 
   // Transición atómica: solo actualiza si el estado sigue siendo el que validamos.
   // Si otra petición (p. ej. confirmar vs. cancelar) ganó la carrera, count = 0.
-  // Al completar, el sello se otorga en la misma transacción para que ambos cambios sean atómicos.
+  // Los efectos de fidelidad (canje, liberación, sello) van en la misma transacción para que sean atómicos.
   const { rewardsCreated } = await prisma.$transaction(async (tx) => {
     const { count } = await tx.appointment.updateMany({
       where: { id, status: appointment.status },
@@ -285,7 +297,12 @@ export async function updateAppointmentStatus(
       throw new AppError(409, 'La cita cambió de estado mientras tanto. Recarga e inténtalo de nuevo.');
     }
     if (newStatus === 'COMPLETED') {
+      // Primero se canjea la recompensa; el sello no se otorga porque pricePaid = 0.
+      await loyalty.redeemRewardForCompletedAppointment(tx, appointment);
       return loyalty.awardStampForCompletedAppointment(tx, appointment);
+    }
+    if (newStatus === 'CANCELLED') {
+      await loyalty.releaseRewardForCancelledAppointment(tx, appointment);
     }
     return { stampAwarded: false, rewardsCreated: [] as Array<{ id: string; expiresAt?: Date | null }> };
   });

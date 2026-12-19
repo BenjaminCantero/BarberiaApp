@@ -35,6 +35,9 @@ vi.mock('./notification.service', () => ({
 }));
 vi.mock('./loyalty.service', () => ({
   awardStampForCompletedAppointment: vi.fn().mockResolvedValue({ stampAwarded: false, rewardsCreated: [] }),
+  reserveReward: vi.fn().mockResolvedValue(undefined),
+  releaseRewardForCancelledAppointment: vi.fn().mockResolvedValue(undefined),
+  redeemRewardForCompletedAppointment: vi.fn().mockResolvedValue(undefined),
 }));
 
 import * as loyalty from './loyalty.service';
@@ -218,6 +221,51 @@ describe('createAppointment', () => {
   });
 });
 
+describe('createAppointment: recompensa de fidelidad', () => {
+  const data = { barberId: 'b1', serviceId: 's1', startAt: futureAt().toISOString() };
+  const svc = { durationMin: 30, price: 15000, countsForLoyalty: true };
+
+  beforeEach(() => {
+    mockPrisma.barber.findUnique.mockResolvedValue({ id: 'b1', isActive: true });
+    mockPrisma.barberService.findUnique.mockResolvedValue({ service: svc });
+    mockPrisma.schedule.findMany.mockResolvedValue([OPEN_SCHEDULE]);
+    mockPrisma.appointment.findFirst.mockResolvedValue(null);
+    mockPrisma.appointment.create.mockResolvedValue({ id: 'new', client: { email: 'x' }, barber: { user: {} }, service: {} });
+  });
+
+  it('con recompensa crea la cita con pricePaid 0 y loyaltyRewardId, reservándola en la transacción', async () => {
+    await createAppointment('c1', { ...data, useLoyaltyRewardId: 'r1' });
+    expect(loyalty.reserveReward).toHaveBeenCalledWith(mockPrisma, 'c1', 'r1', svc);
+    const arg = mockPrisma.appointment.create.mock.calls[0][0];
+    expect(arg.data).toMatchObject({ pricePaid: 0, loyaltyRewardId: 'r1' });
+    expect(arg.data).not.toHaveProperty('useLoyaltyRewardId');
+  });
+
+  it('sin recompensa mantiene el precio del servicio', async () => {
+    await createAppointment('c1', data);
+    expect(loyalty.reserveReward).not.toHaveBeenCalled();
+    const arg = mockPrisma.appointment.create.mock.calls[0][0];
+    expect(arg.data.pricePaid).toBe(15000);
+    expect(arg.data.loyaltyRewardId).toBeUndefined();
+  });
+
+  it('un invitado con useLoyaltyRewardId recibe 400', async () => {
+    const err = await catchErr(() => createAppointment(null, { ...data, useLoyaltyRewardId: 'r1' }, { name: 'Ana', email: 'ana@example.com' }));
+    expect(err.statusCode).toBe(400);
+    expect(err.message).toMatch(/invitado/i);
+    expect(loyalty.reserveReward).not.toHaveBeenCalled();
+    expect(mockPrisma.appointment.create).not.toHaveBeenCalled();
+  });
+
+  it('si reserveReward falla no se crea la cita', async () => {
+    const { AppError } = await import('../middlewares/error.middleware');
+    vi.mocked(loyalty.reserveReward).mockRejectedValueOnce(new AppError(409, 'La recompensa ya fue usada en otra reserva'));
+    const err = await catchErr(() => createAppointment('c1', { ...data, useLoyaltyRewardId: 'r1' }));
+    expect(err.statusCode).toBe(409);
+    expect(mockPrisma.appointment.create).not.toHaveBeenCalled();
+  });
+});
+
 describe('createAppointment: solapes del mismo cliente', () => {
   it('409 si el cliente ya tiene otra cita que se cruza, aunque sea con otro barbero', async () => {
     mockPrisma.barber.findUnique.mockResolvedValue({ id: 'b1', isActive: true });
@@ -333,6 +381,20 @@ describe('rescheduleAppointment', () => {
     const result = await rescheduleAppointment('a1', 'c1', 'CLIENT', newStart);
     expect(result).toMatchObject({ id: 'a1' });
     expect(mockPrisma.appointment.update).toHaveBeenCalledOnce();
+  });
+
+  it('no toca pricePaid ni loyaltyRewardId al reprogramar', async () => {
+    mockPrisma.appointment.findUnique.mockResolvedValue({
+      id: 'a1', clientId: 'c1', barberId: 'b1', serviceId: 's1', status: 'CONFIRMED', startAt: futureAt(),
+    });
+    mockPrisma.service.findUnique.mockResolvedValue({ durationMin: 30 });
+    mockPrisma.schedule.findMany.mockResolvedValue([OPEN_SCHEDULE]);
+    mockPrisma.appointment.findFirst.mockResolvedValue(null);
+    mockPrisma.appointment.update.mockResolvedValue({ id: 'a1', client: { email: 'x' }, barber: { user: {} }, service: {} });
+    await rescheduleAppointment('a1', 'c1', 'CLIENT', newStart);
+    const data = mockPrisma.appointment.update.mock.calls[0][0].data;
+    expect(data).not.toHaveProperty('pricePaid');
+    expect(data).not.toHaveProperty('loyaltyRewardId');
   });
 });
 
@@ -479,6 +541,31 @@ describe('updateAppointmentStatus', () => {
       mockPrisma.appointment.findUnique.mockResolvedValue(row('CONFIRMED'));
       await updateAppointmentStatus('a1', 'barberUser', 'BARBER', 'COMPLETED');
       expect(notificationsMock.notifyLoyaltyRewardEarned).not.toHaveBeenCalled();
+    });
+
+    it('completar una cita canjeada llama a redeem y luego a award', async () => {
+      mockPrisma.appointment.findUnique.mockResolvedValue({ ...row('CONFIRMED'), pricePaid: 0, loyaltyRewardId: 'r1' });
+      await updateAppointmentStatus('a1', 'barberUser', 'BARBER', 'COMPLETED');
+      expect(loyalty.redeemRewardForCompletedAppointment).toHaveBeenCalledWith(mockPrisma, expect.objectContaining({ loyaltyRewardId: 'r1' }));
+      expect(loyalty.awardStampForCompletedAppointment).toHaveBeenCalled();
+      const redeemOrder = vi.mocked(loyalty.redeemRewardForCompletedAppointment).mock.invocationCallOrder[0];
+      const awardOrder = vi.mocked(loyalty.awardStampForCompletedAppointment).mock.invocationCallOrder[0];
+      expect(redeemOrder).toBeLessThan(awardOrder);
+    });
+
+    it('cancelar una cita canjeada llama a release dentro de la transacción', async () => {
+      mockPrisma.appointment.findUnique.mockResolvedValue({ ...row('CONFIRMED'), startAt: futureAt(), endAt: futureAt(13), loyaltyRewardId: 'r1' });
+      await updateAppointmentStatus('a1', 'barberUser', 'BARBER', 'CANCELLED');
+      expect(mockPrisma.$transaction).toHaveBeenCalledOnce();
+      expect(loyalty.releaseRewardForCancelledAppointment).toHaveBeenCalledWith(mockPrisma, expect.objectContaining({ id: 'a1', loyaltyRewardId: 'r1' }));
+      expect(loyalty.redeemRewardForCompletedAppointment).not.toHaveBeenCalled();
+    });
+
+    it('confirmar no canjea ni libera recompensas', async () => {
+      mockPrisma.appointment.findUnique.mockResolvedValue({ ...row('PENDING'), startAt: futureAt(), endAt: futureAt(13), loyaltyRewardId: 'r1' });
+      await updateAppointmentStatus('a1', 'barberUser', 'BARBER', 'CONFIRMED');
+      expect(loyalty.redeemRewardForCompletedAppointment).not.toHaveBeenCalled();
+      expect(loyalty.releaseRewardForCancelledAppointment).not.toHaveBeenCalled();
     });
 
     it('409 y sin sello si count === 0', async () => {

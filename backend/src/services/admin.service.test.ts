@@ -10,7 +10,8 @@ const { mockPrisma, mockHash, tx } = vi.hoisted(() => {
     mockHash: vi.fn(),
     mockPrisma: {
       barber: { findUnique: vi.fn() },
-      user: { findUnique: vi.fn() },
+      user: { findUnique: vi.fn(), count: vi.fn() },
+      appointment: { findMany: vi.fn(), groupBy: vi.fn() },
       $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
     },
   };
@@ -19,7 +20,7 @@ const { mockPrisma, mockHash, tx } = vi.hoisted(() => {
 vi.mock('../lib/prisma', () => ({ prisma: mockPrisma }));
 vi.mock('bcryptjs', () => ({ default: { hash: mockHash } }));
 
-import { updateBarberAccount } from './admin.service';
+import { getReports, updateBarberAccount } from './admin.service';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -53,5 +54,44 @@ describe('updateBarberAccount', () => {
     mockPrisma.barber.findUnique.mockResolvedValue(null);
     await expect(updateBarberAccount('inexistente', { name: 'Nuevo nombre' }))
       .rejects.toMatchObject({ statusCode: 404 });
+  });
+});
+
+describe('getReports', () => {
+  const appt = (pricePaid: number, loyaltyRewardId: string | null, day = '2026-06-10T15:00:00.000Z') => ({
+    startAt: new Date(day),
+    pricePaid,
+    loyaltyRewardId,
+    service: { id: 's1', name: 'Corte' },
+    barber: { id: 'b1', user: { name: 'Leo' } },
+  });
+
+  beforeEach(() => {
+    mockPrisma.appointment.groupBy.mockResolvedValue([{ status: 'COMPLETED', _count: { status: 3 } }]);
+    mockPrisma.user.count.mockResolvedValue(0);
+  });
+
+  it('suma pricePaid (incluido un corte gratis con 0) y cuenta freeCutsRedeemed', async () => {
+    mockPrisma.appointment.findMany
+      .mockResolvedValueOnce([appt(10000, null), appt(0, 'r1'), appt(5000, null)])
+      .mockResolvedValueOnce([{ pricePaid: 8000 }, { pricePaid: 0 }]);
+    const r = await getReports('2026-06-01', '2026-06-30');
+    expect(r.revenue).toBe(15000);
+    expect(r.completed).toBe(3);
+    expect(r.averageTicket).toBe(5000);
+    expect(r.freeCutsRedeemed).toBe(1);
+    expect(r.previousRevenue).toBe(8000);
+    expect(r.topServices[0]).toMatchObject({ count: 3, revenue: 15000 });
+    expect(r.topBarbers[0]).toMatchObject({ count: 3, revenue: 15000 });
+    expect(r.revenueByDay).toEqual([{ date: '2026-06-10', revenue: 15000 }]);
+  });
+
+  it('sin cortes gratis freeCutsRedeemed es 0', async () => {
+    mockPrisma.appointment.findMany
+      .mockResolvedValueOnce([appt(10000, null)])
+      .mockResolvedValueOnce([]);
+    const r = await getReports('2026-06-01', '2026-06-30');
+    expect(r.freeCutsRedeemed).toBe(0);
+    expect(r.revenue).toBe(10000);
   });
 });

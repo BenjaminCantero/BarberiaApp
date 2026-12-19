@@ -6,14 +6,18 @@ const { mockPrisma } = vi.hoisted(() => ({
   mockPrisma: {
     loyaltySettings: { findUnique: vi.fn() },
     loyaltyStamp: { findUnique: vi.fn(), create: vi.fn(), findMany: vi.fn(), updateMany: vi.fn(), count: vi.fn() },
-    loyaltyReward: { create: vi.fn(), findMany: vi.fn(), updateMany: vi.fn() },
+    loyaltyReward: { create: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), updateMany: vi.fn() },
+    appointment: { update: vi.fn() },
     $queryRaw: vi.fn(),
   },
 }));
 
 vi.mock('../lib/prisma', () => ({ prisma: mockPrisma }));
 
-import { getSettings, awardStampForCompletedAppointment, getCard } from './loyalty.service';
+import {
+  getSettings, awardStampForCompletedAppointment, getCard,
+  reserveReward, releaseRewardForCancelledAppointment, redeemRewardForCompletedAppointment,
+} from './loyalty.service';
 
 const tx = mockPrisma as unknown as Prisma.TransactionClient;
 
@@ -178,5 +182,146 @@ describe('getCard', () => {
       select: { id: true, status: true, earnedAt: true, expiresAt: true },
     });
     expect(card).toEqual({ isActive: true, stampsRequired: 6, freeStamps: 4, rewards });
+  });
+});
+
+async function catchErr(fn: () => Promise<unknown>): Promise<{ statusCode: number; message: string }> {
+  try {
+    await fn();
+  } catch (e) {
+    return e as { statusCode: number; message: string };
+  }
+  throw new Error('Se esperaba un error pero la promesa resolvió');
+}
+
+describe('reserveReward', () => {
+  const reward = (over: Record<string, unknown> = {}) => ({ id: 'r1', userId: 'c1', status: 'AVAILABLE', expiresAt: null, ...over });
+  const service = { countsForLoyalty: true };
+
+  beforeEach(() => {
+    mockPrisma.loyaltyReward.findUnique.mockResolvedValue(reward());
+    mockPrisma.loyaltyReward.updateMany.mockResolvedValue({ count: 1 });
+  });
+
+  it('reserva una recompensa válida (AVAILABLE -> RESERVED)', async () => {
+    await reserveReward(tx, 'c1', 'r1', service);
+    expect(mockPrisma.loyaltyReward.updateMany).toHaveBeenCalledWith({
+      where: { id: 'r1', status: 'AVAILABLE' },
+      data: { status: 'RESERVED' },
+    });
+  });
+
+  it('acepta una recompensa con vencimiento futuro', async () => {
+    mockPrisma.loyaltyReward.findUnique.mockResolvedValue(reward({ expiresAt: new Date(Date.now() + 86_400_000) }));
+    await expect(reserveReward(tx, 'c1', 'r1', service)).resolves.toBeUndefined();
+  });
+
+  it('404 si la recompensa es de otro cliente', async () => {
+    mockPrisma.loyaltyReward.findUnique.mockResolvedValue(reward({ userId: 'OTRO' }));
+    const err = await catchErr(() => reserveReward(tx, 'c1', 'r1', service));
+    expect(err.statusCode).toBe(404);
+    expect(mockPrisma.loyaltyReward.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('404 si no existe', async () => {
+    mockPrisma.loyaltyReward.findUnique.mockResolvedValue(null);
+    const err = await catchErr(() => reserveReward(tx, 'c1', 'r1', service));
+    expect(err.statusCode).toBe(404);
+  });
+
+  it('400 si el servicio no suma para fidelidad', async () => {
+    const err = await catchErr(() => reserveReward(tx, 'c1', 'r1', { countsForLoyalty: false }));
+    expect(err.statusCode).toBe(400);
+    expect(err.message).toMatch(/no aplica/i);
+    expect(mockPrisma.loyaltyReward.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('400 si está vencida y la marca EXPIRED', async () => {
+    mockPrisma.loyaltyReward.findUnique.mockResolvedValue(reward({ expiresAt: new Date(Date.now() - 1000) }));
+    const err = await catchErr(() => reserveReward(tx, 'c1', 'r1', service));
+    expect(err.statusCode).toBe(400);
+    expect(err.message).toMatch(/venci/i);
+    expect(mockPrisma.loyaltyReward.updateMany).toHaveBeenCalledWith({
+      where: { id: 'r1', status: 'AVAILABLE' },
+      data: { status: 'EXPIRED' },
+    });
+  });
+
+  it.each(['RESERVED', 'REDEEMED'])('409 si ya está %s', async (status) => {
+    mockPrisma.loyaltyReward.findUnique.mockResolvedValue(reward({ status }));
+    const err = await catchErr(() => reserveReward(tx, 'c1', 'r1', service));
+    expect(err.statusCode).toBe(409);
+    expect(mockPrisma.loyaltyReward.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('409 si otra reserva la tomó antes (count === 0)', async () => {
+    mockPrisma.loyaltyReward.updateMany.mockResolvedValue({ count: 0 });
+    const err = await catchErr(() => reserveReward(tx, 'c1', 'r1', service));
+    expect(err.statusCode).toBe(409);
+  });
+});
+
+describe('releaseRewardForCancelledAppointment', () => {
+  beforeEach(() => {
+    mockPrisma.loyaltyReward.updateMany.mockResolvedValue({ count: 1 });
+    mockPrisma.appointment.update.mockResolvedValue({});
+  });
+
+  it('vuelve a AVAILABLE y deja la cita sin loyaltyRewardId', async () => {
+    mockPrisma.loyaltyReward.findUnique.mockResolvedValue({ id: 'r1', status: 'RESERVED', expiresAt: null });
+    await releaseRewardForCancelledAppointment(tx, { id: 'a1', loyaltyRewardId: 'r1' });
+    expect(mockPrisma.loyaltyReward.updateMany).toHaveBeenCalledWith({
+      where: { id: 'r1', status: 'RESERVED' },
+      data: { status: 'AVAILABLE' },
+    });
+    expect(mockPrisma.appointment.update).toHaveBeenCalledWith({ where: { id: 'a1' }, data: { loyaltyRewardId: null } });
+  });
+
+  it('pasa a EXPIRED si ya venció, y también limpia la cita', async () => {
+    mockPrisma.loyaltyReward.findUnique.mockResolvedValue({ id: 'r1', status: 'RESERVED', expiresAt: new Date(Date.now() - 1000) });
+    await releaseRewardForCancelledAppointment(tx, { id: 'a1', loyaltyRewardId: 'r1' });
+    expect(mockPrisma.loyaltyReward.updateMany).toHaveBeenCalledWith({
+      where: { id: 'r1', status: 'RESERVED' },
+      data: { status: 'EXPIRED' },
+    });
+    expect(mockPrisma.appointment.update).toHaveBeenCalledWith({ where: { id: 'a1' }, data: { loyaltyRewardId: null } });
+  });
+
+  it('si la recompensa no está RESERVED no la toca, pero limpia la cita', async () => {
+    mockPrisma.loyaltyReward.findUnique.mockResolvedValue({ id: 'r1', status: 'REDEEMED', expiresAt: null });
+    await releaseRewardForCancelledAppointment(tx, { id: 'a1', loyaltyRewardId: 'r1' });
+    expect(mockPrisma.loyaltyReward.updateMany).not.toHaveBeenCalled();
+    expect(mockPrisma.appointment.update).toHaveBeenCalledWith({ where: { id: 'a1' }, data: { loyaltyRewardId: null } });
+  });
+
+  it('sin recompensa no hace nada', async () => {
+    await releaseRewardForCancelledAppointment(tx, { id: 'a1', loyaltyRewardId: null });
+    expect(mockPrisma.loyaltyReward.findUnique).not.toHaveBeenCalled();
+    expect(mockPrisma.loyaltyReward.updateMany).not.toHaveBeenCalled();
+    expect(mockPrisma.appointment.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('redeemRewardForCompletedAppointment', () => {
+  it('RESERVED pasa a REDEEMED', async () => {
+    mockPrisma.loyaltyReward.updateMany.mockResolvedValue({ count: 1 });
+    await redeemRewardForCompletedAppointment(tx, { loyaltyRewardId: 'r1' });
+    expect(mockPrisma.loyaltyReward.updateMany).toHaveBeenCalledWith({
+      where: { id: 'r1', status: 'RESERVED' },
+      data: { status: 'REDEEMED' },
+    });
+  });
+
+  it('sin recompensa no hace nada', async () => {
+    await redeemRewardForCompletedAppointment(tx, { loyaltyRewardId: null });
+    expect(mockPrisma.loyaltyReward.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('con count === 0 avisa pero no lanza', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mockPrisma.loyaltyReward.updateMany.mockResolvedValue({ count: 0 });
+    await expect(redeemRewardForCompletedAppointment(tx, { loyaltyRewardId: 'r1' })).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledWith('[loyalty] recompensa no estaba RESERVED', 'r1');
+    warn.mockRestore();
   });
 });
