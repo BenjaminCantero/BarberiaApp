@@ -2,6 +2,7 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../middlewares/auth.middleware';
 import * as adminService from '../services/admin.service';
 import * as serviceService from '../services/service.service';
+import * as loyaltyService from '../services/loyalty.service';
 import { adminAppointmentQuerySchema, type AdminAppointmentQuery } from '../schemas/admin.schema';
 
 export async function getStats(_req: AuthRequest, res: Response, next: NextFunction) {
@@ -102,6 +103,39 @@ export async function updateService(req: AuthRequest, res: Response, next: NextF
 export async function deleteService(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     res.json(await serviceService.deleteService(req.params.id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getLoyaltySettings(_req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    res.json(await loyaltyService.getSettings());
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateLoyaltySettings(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    res.json(await loyaltyService.updateSettings(req.body));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getUserLoyalty(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    res.json(await loyaltyService.getAdminCard(req.params.id));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function adjustUserLoyalty(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    const { delta, reason } = req.body;
+    res.json(await loyaltyService.adjustStamps(req.user!.userId, req.params.id, delta, reason));
   } catch (err) {
     next(err);
   }

@@ -60,7 +60,7 @@ router.use(authenticate);
  *                 description: ID de una recompensa de fidelidad disponible para canjear el corte gratis (opcional, solo clientes)
  *     responses:
  *       201:
- *         description: Cita creada con estado PENDING
+ *         description: Cita creada con estado CONFIRMED
  *       400:
  *         description: Horario fuera de turno o datos inválidos
  *       404:

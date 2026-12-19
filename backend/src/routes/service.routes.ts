@@ -64,6 +64,7 @@ router.get('/:id', serviceController.getService);
  *               description: { type: string }
  *               durationMin: { type: integer, example: 30 }
  *               price:       { type: number, example: 15000 }
+ *               countsForLoyalty: { type: boolean, default: false, description: "Si el servicio suma sellos y puede canjearse con un corte gratis" }
  *     responses:
  *       201:
  *         description: Servicio creado
@@ -89,6 +90,19 @@ router.post(
  *         name: id
  *         required: true
  *         schema: { type: string, format: uuid }
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:        { type: string }
+ *               description: { type: string }
+ *               durationMin: { type: integer }
+ *               price:       { type: number }
+ *               isActive:    { type: boolean }
+ *               countsForLoyalty: { type: boolean, description: "Si el servicio suma sellos y puede canjearse con un corte gratis" }
  *     responses:
  *       200:
  *         description: Servicio actualizado
