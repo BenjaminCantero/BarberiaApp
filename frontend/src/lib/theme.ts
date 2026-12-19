@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 export type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'theme';
-const THEME_COLOR: Record<Theme, string> = { light: '#f6f4ef', dark: '#0c0b0d' };
+const THEME_COLOR: Record<Theme, string> = { light: '#f2f5fa', dark: '#101e2d' };
 
 function readTheme(): Theme {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';

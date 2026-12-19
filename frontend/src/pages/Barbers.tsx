@@ -19,8 +19,7 @@ export function Barbers() {
       <main className="page-container">
         <div className="dash-hero mb-8 grid gap-6 md:grid-cols-[1fr_21rem] md:p-8">
           <div>
-            <p className="section-eyebrow">El equipo</p>
-            <h1 className="mt-3 text-4xl uppercase sm:text-5xl">Elige a tu barbero.</h1>
+            <h1 className="text-4xl sm:text-5xl">Elige a tu barbero.</h1>
             <p className="mt-3 max-w-2xl text-slate-300">
               Elige quién te atiende, revisa sus servicios y encuentra un horario. Reserva sin crear una cuenta.
             </p>

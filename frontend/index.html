@@ -2,11 +2,11 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/webp" href="/brand/dragon-logo.webp" />
+    <link rel="icon" type="image/svg+xml" href="/brand/turno-mark.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0c0b0d" />
-    <meta name="description" content="Reserva tu hora en Dragon Studio, barbería en Nueva Imperial. Elige tu servicio y horario, sin crear una cuenta." />
-    <title>Dragon Studio · Reserva tu hora</title>
+    <meta name="theme-color" content="#101e2d" />
+    <meta name="description" content="Tu estilo, tu próximo turno. Descubre los servicios, elige a tu barbero y reserva tu visita en Turno." />
+    <title>Turno · Tu próximo corte empieza aquí</title>
     <script>
       // Aplica el tema antes de pintar para evitar un destello del tema equivocado.
       (function () {
@@ -14,7 +14,7 @@
         try { t = localStorage.getItem('theme'); } catch (e) {}
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         document.documentElement.dataset.theme = t;
-        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f6f4ef' : '#0c0b0d';
+        document.querySelector('meta[name="theme-color"]').content = t === 'light' ? '#f2f5fa' : '#101e2d';
       })();
     </script>
   </head>

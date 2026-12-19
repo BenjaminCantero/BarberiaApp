@@ -1,3 +1,5 @@
+import { BrandMark } from '../components/BrandMark';
+import { brand } from '../config/brand';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLogin } from '../hooks/useAuth';
@@ -19,24 +21,22 @@ export function Login() {
       <div className="auth-card grid w-full max-w-5xl md:grid-cols-[0.95fr_1.05fr]">
         <aside className="auth-art hidden p-8 text-white md:flex md:flex-col md:justify-between">
           <Link to="/" className="brand-mark text-white">
-            <span className="brand-icon">DS</span>
-            <span>Dragon Studio</span>
+            <BrandMark />
           </Link>
           <div>
             <h2 className="text-5xl">El estudio,<br />en orden.</h2>
             <p className="mt-4 text-sm leading-6 text-slate-300">
-              Gestiona tu agenda, confirma las reservas y prepara el día en Dragon Studio. Si vienes por un corte, puedes reservar sin iniciar sesión.
+              Gestiona tu agenda, confirma las reservas y prepara el día en {brand.name}. Si vienes por un corte, puedes reservar sin iniciar sesión.
             </p>
           </div>
         </aside>
 
         <section className="p-6 sm:p-8 md:p-10">
           <Link to="/" className="brand-mark mb-8 md:hidden">
-            <span className="brand-icon">DS</span>
-            <span>Dragon Studio</span>
+            <BrandMark />
           </Link>
           <h1 className="text-3xl font-black text-slate-950">Iniciar sesión</h1>
-          <p className="mb-8 mt-2 text-slate-500">Bienvenido de vuelta a Dragon Studio</p>
+          <p className="mb-8 mt-2 text-slate-500">Bienvenido de vuelta a {brand.name}</p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>

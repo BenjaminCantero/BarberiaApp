@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Appointment } from '../api/appointment.api';
 import type { Schedule, ScheduleBlock } from '../api/barber.api';
 import { useMyAppointments } from '../hooks/useAppointments';
 import { useScheduleBlocks } from '../hooks/useBarbers';
 import { AppointmentCard } from './AppointmentCard';
 import { StatusBadge } from './StatusBadge';
+import { DashboardIcon } from './DashboardLayout';
 import { describeBlock } from './ScheduleBlocks';
 import {
   DAY_SHORT, addDays, dayOfWeek, formatLongDate, formatRanges, formatShortDate,
@@ -81,7 +82,7 @@ export function BarberAgenda({ barberId, schedule }: Props) {
         <p role="alert" className="panel p-5 text-sm text-red-600">No se pudo cargar la agenda. Reintenta en unos segundos.</p>
       )}
 
-      {view === 'day' && (
+      {!isError && view === 'day' && (
         <DayView
           date={date}
           ranges={byDay.get(dayOfWeek(date))}
@@ -91,7 +92,7 @@ export function BarberAgenda({ barberId, schedule }: Props) {
         />
       )}
 
-      {view === 'week' && (
+      {!isError && view === 'week' && (
         <div className="agenda-week">
           {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((d) => {
             const dayAppts = visible.filter((a) => shopDate(a.startAt) === d);
@@ -139,6 +140,17 @@ function DayView({ date, ranges, blocks, appointments, loading }: {
 }) {
   const pending = appointments.filter((a) => a.status === 'PENDING').length;
   const active = appointments.filter((a) => a.status === 'PENDING' || a.status === 'CONFIRMED').length;
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const interval = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
+  const sorted = [...appointments].sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+  const remaining = sorted.filter((a) => a.status === 'PENDING' || a.status === 'CONFIRMED');
+  const finished = sorted.filter((a) => a.status === 'COMPLETED' || a.status === 'CANCELLED');
+  const inProgress = remaining.find((a) => new Date(a.startAt).getTime() <= now && new Date(a.endAt).getTime() > now);
+  const next = inProgress ?? remaining.find((a) => new Date(a.startAt).getTime() > now) ?? remaining[0];
+  const isToday = date === shopDate();
 
   return (
     <div className="space-y-4">
@@ -169,11 +181,12 @@ function DayView({ date, ranges, blocks, appointments, loading }: {
       )}
 
       {!loading && appointments.length > 0 && (
-        <div className="space-y-4">
-          {appointments.map((appt) => (
-            <AppointmentCard key={appt.id} appointment={appt} viewAs="BARBER" />
-          ))}
-        </div>
+        <>
+          {next && <div className="day-next"><div><span>{inProgress ? 'En atención' : new Date(next.endAt).getTime() <= now ? 'Por completar' : 'Próxima atención'}</span><strong>{shopTime(next.startAt)}</strong></div><div><h2>{next.client.name}</h2><p>{next.service.name} · {next.service.durationMin} minutos</p></div><a href={`#appointment-${next.id}`}>Ver cita<DashboardIcon name="arrow" className="day-next-arrow" /></a></div>}
+          {!remaining.length && <div className="day-finished"><h2>{isToday ? 'La jornada está al día.' : 'Sin citas por atender.'}</h2><p>Las visitas completadas y canceladas siguen disponibles debajo.</p></div>}
+          {remaining.length > 0 && <div className="appointment-timeline" aria-label="Citas por atender">{remaining.map((appt) => <div className={`timeline-entry${appt.id === next?.id ? ' is-next' : ''}`} id={`appointment-${appt.id}`} key={appt.id}><div className="timeline-time"><time dateTime={appt.startAt}>{shopTime(appt.startAt)}</time><span>{shopTime(appt.endAt)}</span></div><AppointmentCard appointment={appt} viewAs="BARBER" /></div>)}</div>}
+          {finished.length > 0 && <details className="day-history"><summary>Visitas finalizadas<span>{finished.length}</span></summary><div className="appointment-timeline">{finished.map((appt) => <div className="timeline-entry" key={appt.id}><div className="timeline-time"><time dateTime={appt.startAt}>{shopTime(appt.startAt)}</time><span>{shopTime(appt.endAt)}</span></div><AppointmentCard appointment={appt} viewAs="BARBER" /></div>)}</div></details>}
+        </>
       )}
     </div>
   );
