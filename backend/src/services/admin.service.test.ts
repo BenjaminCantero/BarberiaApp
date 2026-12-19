@@ -11,7 +11,7 @@ const { mockPrisma, mockHash, tx } = vi.hoisted(() => {
     mockPrisma: {
       barber: { findUnique: vi.fn() },
       user: { findUnique: vi.fn(), count: vi.fn() },
-      appointment: { findMany: vi.fn(), groupBy: vi.fn() },
+      appointment: { findMany: vi.fn(), groupBy: vi.fn(), count: vi.fn() },
       $transaction: vi.fn(async (callback: (client: typeof tx) => unknown) => callback(tx)),
     },
   };
@@ -20,7 +20,7 @@ const { mockPrisma, mockHash, tx } = vi.hoisted(() => {
 vi.mock('../lib/prisma', () => ({ prisma: mockPrisma }));
 vi.mock('bcryptjs', () => ({ default: { hash: mockHash } }));
 
-import { getReports, updateBarberAccount } from './admin.service';
+import { getReports, listAllAppointments, updateBarberAccount } from './admin.service';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -93,5 +93,23 @@ describe('getReports', () => {
     const r = await getReports('2026-06-01', '2026-06-30');
     expect(r.freeCutsRedeemed).toBe(0);
     expect(r.revenue).toBe(10000);
+  });
+});
+
+describe('listAllAppointments', () => {
+  it('devuelve pricePaid y loyaltyRewardId (escalares de la cita, sin select que los excluya)', async () => {
+    const row = {
+      id: 'a1', pricePaid: '0', loyaltyRewardId: 'r1',
+      client: { name: 'Ana', email: 'ana@x.cl', phone: null },
+    };
+    mockPrisma.appointment.findMany.mockResolvedValue([row]);
+    mockPrisma.appointment.count.mockResolvedValue(1);
+
+    const res = await listAllAppointments({ page: 1, limit: 20 } as Parameters<typeof listAllAppointments>[0]);
+
+    const args = mockPrisma.appointment.findMany.mock.calls[0][0];
+    expect(args.select).toBeUndefined();
+    expect(args.include).toBeDefined();
+    expect(res.appointments[0]).toMatchObject({ pricePaid: '0', loyaltyRewardId: 'r1' });
   });
 });
