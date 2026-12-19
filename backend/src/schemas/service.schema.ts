@@ -10,6 +10,7 @@ export const createServiceSchema = z.object({
       .min(10, 'Duración mínima 10 minutos')
       .max(240, 'Duración máxima 4 horas'),
     price: z.number().positive('El precio debe ser positivo'),
+    countsForLoyalty: z.boolean().optional(),
   }),
 });
 
@@ -20,6 +21,7 @@ export const updateServiceSchema = z.object({
     durationMin: z.number().int().min(10).max(240).optional(),
     price: z.number().positive().optional(),
     isActive: z.boolean().optional(),
+    countsForLoyalty: z.boolean().optional(),
   }),
 });
 
