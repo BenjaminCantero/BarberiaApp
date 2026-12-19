@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, pruebas/fidelidad]
   pull_request:
-    branches: [main]
+    branches: [main, pruebas/fidelidad]
 
 jobs:
   backend:
