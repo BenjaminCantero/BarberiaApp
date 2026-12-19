@@ -77,6 +77,60 @@ export async function awardStampForCompletedAppointment(tx: Tx, appt: StampableA
   return { stampAwarded: true, rewardsCreated };
 }
 
+/**
+ * Reserva una recompensa para una cita nueva (AVAILABLE -> RESERVED).
+ * Debe ejecutarse dentro de la transacción que crea la cita.
+ */
+export async function reserveReward(tx: Tx, userId: string, rewardId: string, service: { countsForLoyalty: boolean }) {
+  const reward = await tx.loyaltyReward.findUnique({ where: { id: rewardId } });
+  if (!reward || reward.userId !== userId) throw new AppError(404, 'Recompensa no encontrada');
+
+  if (!service.countsForLoyalty) throw new AppError(400, 'Esta recompensa no aplica a este servicio');
+
+  if (reward.status === 'AVAILABLE' && reward.expiresAt && reward.expiresAt.getTime() < Date.now()) {
+    // Lanzar revierte la transacción: este EXPIRED no persiste y getCard la marcará después.
+    await tx.loyaltyReward.updateMany({ where: { id: rewardId, status: 'AVAILABLE' }, data: { status: 'EXPIRED' } });
+    throw new AppError(400, 'Tu recompensa venció');
+  }
+
+  if (reward.status !== 'AVAILABLE') throw new AppError(409, 'La recompensa ya fue usada en otra reserva');
+
+  const { count } = await tx.loyaltyReward.updateMany({
+    where: { id: rewardId, status: 'AVAILABLE' },
+    data: { status: 'RESERVED' },
+  });
+  if (count === 0) throw new AppError(409, 'La recompensa ya fue usada en otra reserva');
+}
+
+/**
+ * Libera la recompensa de una cita cancelada: vuelve a AVAILABLE, o pasa a EXPIRED si ya venció.
+ * También desvincula la cita (loyaltyRewardId es UNIQUE: si no, la recompensa no podría reutilizarse).
+ */
+export async function releaseRewardForCancelledAppointment(tx: Tx, appt: { id: string; loyaltyRewardId: string | null }) {
+  if (!appt.loyaltyRewardId) return;
+
+  const reward = await tx.loyaltyReward.findUnique({ where: { id: appt.loyaltyRewardId } });
+  if (reward?.status === 'RESERVED') {
+    const expired = reward.expiresAt != null && reward.expiresAt.getTime() < Date.now();
+    await tx.loyaltyReward.updateMany({
+      where: { id: reward.id, status: 'RESERVED' },
+      data: { status: expired ? 'EXPIRED' : 'AVAILABLE' },
+    });
+  }
+
+  await tx.appointment.update({ where: { id: appt.id }, data: { loyaltyRewardId: null } });
+}
+
+/** Canjea la recompensa al completar la cita (RESERVED -> REDEEMED). Nunca bloquea completar la cita. */
+export async function redeemRewardForCompletedAppointment(tx: Tx, appt: { loyaltyRewardId: string | null }) {
+  if (!appt.loyaltyRewardId) return;
+  const { count } = await tx.loyaltyReward.updateMany({
+    where: { id: appt.loyaltyRewardId, status: 'RESERVED' },
+    data: { status: 'REDEEMED' },
+  });
+  if (count === 0) console.warn('[loyalty] recompensa no estaba RESERVED', appt.loyaltyRewardId);
+}
+
 /** Tarjeta de fidelidad del cliente: sellos libres y últimas recompensas. */
 export async function getCard(userId: string) {
   await prisma.loyaltyReward.updateMany({

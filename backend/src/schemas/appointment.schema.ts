@@ -7,6 +7,7 @@ export const createAppointmentSchema = z.object({
     serviceId: serviceIdSchema,
     startAt: z.string().datetime('Fecha/hora inválida (ISO 8601 requerido)'),
     notes: z.string().max(300).optional(),
+    useLoyaltyRewardId: z.string().uuid('ID de recompensa inválido').optional(),
   }),
 });
 
@@ -35,7 +36,10 @@ export const listAppointmentsQuerySchema = z.object({
 
 export type CreateAppointmentInput = z.infer<typeof createAppointmentSchema>['body'];
 export const guestAppointmentSchema = createAppointmentSchema.extend({
-  body: createAppointmentSchema.shape.body.extend({
+  body: createAppointmentSchema.shape.body.omit({ useLoyaltyRewardId: true }).extend({
+    useLoyaltyRewardId: z
+      .never({ errorMap: () => ({ message: 'Las reservas de invitado no pueden usar recompensas' }) })
+      .optional(),
     name: z.string().trim().min(2).max(100),
     email: z.string().trim().email().max(254).transform((value) => value.toLowerCase()),
     phone: z.string().trim().max(30).optional(),

@@ -216,7 +216,9 @@ export async function getReports(fromStr?: string, toStr?: string) {
       where: { ...inRange, status: 'COMPLETED' },
       select: {
         startAt: true,
-        service: { select: { id: true, name: true, price: true } },
+        pricePaid: true,
+        loyaltyRewardId: true,
+        service: { select: { id: true, name: true } },
         barber: { select: { id: true, user: { select: { name: true } } } },
       },
     }),
@@ -227,7 +229,7 @@ export async function getReports(fromStr?: string, toStr?: string) {
     }),
     prisma.appointment.findMany({
       where: { startAt: { gte: previousFrom, lt: from }, status: 'COMPLETED' },
-      select: { service: { select: { price: true } } },
+      select: { pricePaid: true },
     }),
     prisma.user.count({ where: { role: 'CLIENT', createdAt: { gte: from, lt: to } } }),
   ]);
@@ -235,16 +237,18 @@ export async function getReports(fromStr?: string, toStr?: string) {
   const status = Object.fromEntries(statusRows.map((row) => [row.status, row._count.status]));
   const cancelledCount = status.CANCELLED ?? 0;
   const totalInRange = Object.values(status).reduce((sum, count) => sum + count, 0);
-  const previousRevenue = previousCompleted.reduce((sum, item) => sum + Number(item.service.price), 0);
+  const previousRevenue = previousCompleted.reduce((sum, item) => sum + Number(item.pricePaid), 0);
 
   let revenue = 0;
+  let freeCutsRedeemed = 0;
   const byService = new Map<string, { id: string; name: string; count: number; revenue: number }>();
   const byBarber = new Map<string, { id: string; name: string; count: number; revenue: number }>();
   const byDay = new Map<string, number>();
 
   for (const a of completed) {
-    const price = Number(a.service.price);
+    const price = Number(a.pricePaid);
     revenue += price;
+    if (a.loyaltyRewardId) freeCutsRedeemed += 1;
 
     const s = byService.get(a.service.id) ?? { id: a.service.id, name: a.service.name, count: 0, revenue: 0 };
     s.count += 1;
@@ -275,6 +279,7 @@ export async function getReports(fromStr?: string, toStr?: string) {
       ? Number((((revenue - previousRevenue) / previousRevenue) * 100).toFixed(1))
       : revenue > 0 ? 100 : 0,
     newClients,
+    freeCutsRedeemed,
     status: {
       pending: status.PENDING ?? 0,
       confirmed: status.CONFIRMED ?? 0,
