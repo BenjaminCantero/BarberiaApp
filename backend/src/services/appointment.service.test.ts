@@ -31,8 +31,14 @@ vi.mock('./notification.service', () => ({
   notifyAppointmentRescheduled: vi.fn().mockResolvedValue(undefined),
   notifyAppointmentConfirmed: vi.fn().mockResolvedValue(undefined),
   notifyAppointmentCancelled: vi.fn().mockResolvedValue(undefined),
+  notifyLoyaltyRewardEarned: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock('./loyalty.service', () => ({
+  awardStampForCompletedAppointment: vi.fn().mockResolvedValue({ stampAwarded: false, rewardsCreated: [] }),
 }));
 
+import * as loyalty from './loyalty.service';
+import * as notificationsMock from './notification.service';
 import { zonedWallTimeToUtc, getZonedDateStr } from '../lib/timezone';
 import {
   createAppointment,
@@ -418,6 +424,70 @@ describe('updateAppointmentStatus', () => {
     mockPrisma.appointment.findUniqueOrThrow.mockResolvedValue({ id: 'a1', client: { email: 'x' }, barber: { user: {} }, service: {} });
     await updateAppointmentStatus('a1', 'barberUser', 'BARBER', 'COMPLETED');
     expect(mockPrisma.appointment.updateMany).toHaveBeenCalledOnce();
+  });
+
+  describe('fidelidad', () => {
+    const past = new Date(Date.now() - 3_600_000);
+    const row = (status: string) => ({
+      id: 'a1', clientId: 'c1', barberId: 'b1', status,
+      startAt: new Date(past.getTime() - 1_800_000), endAt: past,
+      pricePaid: 10000, service: { countsForLoyalty: true },
+    });
+    const updatedRow = {
+      id: 'a1', client: { name: 'Ana', email: 'ana@x.cl' }, barber: { user: {} }, service: {},
+    };
+
+    beforeEach(() => {
+      mockPrisma.barber.findUnique.mockResolvedValue({ id: 'b1' });
+      mockPrisma.appointment.updateMany.mockResolvedValue({ count: 1 });
+      mockPrisma.appointment.findUniqueOrThrow.mockResolvedValue(updatedRow);
+    });
+
+    it('completar otorga el sello dentro de la transacción', async () => {
+      mockPrisma.appointment.findUnique.mockResolvedValue(row('CONFIRMED'));
+      await updateAppointmentStatus('a1', 'barberUser', 'BARBER', 'COMPLETED');
+      expect(mockPrisma.$transaction).toHaveBeenCalledOnce();
+      expect(loyalty.awardStampForCompletedAppointment).toHaveBeenCalledWith(
+        mockPrisma,
+        expect.objectContaining({ id: 'a1', clientId: 'c1', pricePaid: 10000 }),
+      );
+    });
+
+    it.each([['PENDING', 'CONFIRMED'], ['CONFIRMED', 'CANCELLED']])(
+      'pasar de %s a %s no otorga sello',
+      async (from, to) => {
+        mockPrisma.appointment.findUnique.mockResolvedValue({ ...row(from), startAt: futureAt(), endAt: futureAt(13) });
+        await updateAppointmentStatus('a1', 'barberUser', 'BARBER', to as 'CONFIRMED' | 'CANCELLED');
+        expect(loyalty.awardStampForCompletedAppointment).not.toHaveBeenCalled();
+      },
+    );
+
+    it('si se crea una recompensa, avisa por correo al cliente', async () => {
+      const expiresAt = new Date();
+      mockPrisma.appointment.findUnique.mockResolvedValue(row('CONFIRMED'));
+      vi.mocked(loyalty.awardStampForCompletedAppointment).mockResolvedValueOnce({
+        stampAwarded: true, rewardsCreated: [{ id: 'r1', expiresAt }],
+      });
+      await updateAppointmentStatus('a1', 'barberUser', 'BARBER', 'COMPLETED');
+      expect(notificationsMock.notifyLoyaltyRewardEarned).toHaveBeenCalledWith(
+        { name: 'Ana', email: 'ana@x.cl' },
+        { expiresAt },
+      );
+    });
+
+    it('sin recompensa nueva no envía correo de fidelidad', async () => {
+      mockPrisma.appointment.findUnique.mockResolvedValue(row('CONFIRMED'));
+      await updateAppointmentStatus('a1', 'barberUser', 'BARBER', 'COMPLETED');
+      expect(notificationsMock.notifyLoyaltyRewardEarned).not.toHaveBeenCalled();
+    });
+
+    it('409 y sin sello si count === 0', async () => {
+      mockPrisma.appointment.findUnique.mockResolvedValue(row('CONFIRMED'));
+      mockPrisma.appointment.updateMany.mockResolvedValue({ count: 0 });
+      const err = await catchErr(() => updateAppointmentStatus('a1', 'barberUser', 'BARBER', 'COMPLETED'));
+      expect(err.statusCode).toBe(409);
+      expect(loyalty.awardStampForCompletedAppointment).not.toHaveBeenCalled();
+    });
   });
 });
 

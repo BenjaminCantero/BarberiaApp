@@ -417,3 +417,21 @@ export async function sendEmailVerificationEmail(
       'Activa tu cuenta con un clic'),
   );
 }
+
+export async function notifyLoyaltyRewardEarned(
+  user: { name: string; email: string },
+  reward: { expiresAt: Date | null },
+): Promise<void> {
+  const validity = reward.expiresAt
+    ? `Válido hasta ${formatDay(reward.expiresAt)}.`
+    : 'Este premio no vence.';
+  await send(
+    user.email,
+    `¡Ganaste un corte gratis en ${SHOP_NAME}!`,
+    layout('Corte gratis', `
+      ${paragraph(`Hola <strong>${escapeHtml(user.name)}</strong>, ¡completaste tu tarjeta de fidelidad!`)}
+      ${paragraph('Ganaste un corte gratis. Puedes usarlo al reservar un corte.')}
+      ${note(validity)}`,
+      'Tu tarjeta de fidelidad está completa'),
+  );
+}

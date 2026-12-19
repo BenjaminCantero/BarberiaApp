@@ -3,6 +3,7 @@ import { prisma } from '../lib/prisma';
 import { withAppointmentContact } from '../lib/appointment-contact';
 import { AppError } from '../middlewares/error.middleware';
 import * as notifications from './notification.service';
+import * as loyalty from './loyalty.service';
 import { zonedDayRange } from '../lib/timezone';
 import { assertClientFree, assertSlotFree, assertWithinSchedule } from './availability.service';
 import type { CreateAppointmentInput } from '../schemas/appointment.schema';
@@ -226,7 +227,10 @@ export async function updateAppointmentStatus(
 ) {
   const appointment = await prisma.appointment.findUnique({
     where: { id },
-    select: { id: true, clientId: true, barberId: true, status: true, startAt: true, endAt: true },
+    select: {
+      id: true, clientId: true, barberId: true, status: true, startAt: true, endAt: true,
+      pricePaid: true, service: { select: { countsForLoyalty: true } },
+    },
   });
   if (!appointment) throw new AppError(404, 'Cita no encontrada');
 
@@ -271,13 +275,20 @@ export async function updateAppointmentStatus(
 
   // Transición atómica: solo actualiza si el estado sigue siendo el que validamos.
   // Si otra petición (p. ej. confirmar vs. cancelar) ganó la carrera, count = 0.
-  const { count } = await prisma.appointment.updateMany({
-    where: { id, status: appointment.status },
-    data: { status: newStatus },
+  // Al completar, el sello se otorga en la misma transacción para que ambos cambios sean atómicos.
+  const { rewardsCreated } = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.appointment.updateMany({
+      where: { id, status: appointment.status },
+      data: { status: newStatus },
+    });
+    if (count === 0) {
+      throw new AppError(409, 'La cita cambió de estado mientras tanto. Recarga e inténtalo de nuevo.');
+    }
+    if (newStatus === 'COMPLETED') {
+      return loyalty.awardStampForCompletedAppointment(tx, appointment);
+    }
+    return { stampAwarded: false, rewardsCreated: [] as Array<{ id: string; expiresAt?: Date | null }> };
   });
-  if (count === 0) {
-    throw new AppError(409, 'La cita cambió de estado mientras tanto. Recarga e inténtalo de nuevo.');
-  }
 
   const updated = await prisma.appointment.findUniqueOrThrow({
     where: { id },
@@ -288,6 +299,17 @@ export async function updateAppointmentStatus(
     notifications.notifyAppointmentConfirmed(withAppointmentContact(updated)).catch((err) => console.error('[email:confirmed]', err));
   } else if (newStatus === 'CANCELLED') {
     notifications.notifyAppointmentCancelled(withAppointmentContact(updated), role).catch((err) => console.error('[email:cancelled]', err));
+  }
+
+  if (updated.client) {
+    for (const reward of rewardsCreated) {
+      notifications
+        .notifyLoyaltyRewardEarned(
+          { name: updated.client.name, email: updated.client.email },
+          { expiresAt: reward.expiresAt ?? null },
+        )
+        .catch((err) => console.error('[email:loyalty]', err));
+    }
   }
 
   return withAppointmentContact(updated);
